@@ -99,8 +99,8 @@ namespace Shade.UI
             {
                 // Hard drop shadow (no blur) fits the pixel look and keeps text readable on any background.
                 var o = rt.gameObject.AddComponent<Shadow>();
-                o.effectColor = new Color(0f, 0f, 0f, 0.9f);
-                o.effectDistance = new Vector2(3f, -3f);
+                o.effectColor = new Color(0f, 0f, 0f, 0.55f);
+                o.effectDistance = new Vector2(2f, -2f);
             }
             return t;
         }
@@ -139,16 +139,19 @@ namespace Shade.UI
 
         /// <summary>Pixel brush-stroke underline centred at <paramref name="anchoredPos"/> (anchor = parent-relative).</summary>
         public static Image CreateBrush(string name, Transform parent, Vector2 anchor, Vector2 anchoredPos, float scale = 1f) =>
-            CreateOrnament(name, parent, ThemeSprite(t => t.brush), anchor, anchoredPos, scale);
+            // The brush sprite tapers to the right with transparent padding; nudge it so the visible stroke is centred.
+            CreateOrnament(name, parent, ThemeSprite(t => t.brush), anchor, anchoredPos + new Vector2(BrushCentreFix * scale, 0f), scale);
+
+        private const float BrushCentreFix = 40f;
 
         /// <summary>Red hanko seal with the kanji 影.</summary>
         public static Image CreateHanko(string name, Transform parent, Vector2 anchor, Vector2 anchoredPos, float scale = 1f) =>
             CreateOrnament(name, parent, ThemeSprite(t => t.hanko), anchor, anchoredPos, scale);
 
-        public const float KeyCapHeight = 54f;
+        public const float KeyCapHeight = 44f;
 
         /// <summary>Width a key cap with this label will have. "&lt;", "&gt;", "^", "v" labels are drawn as arrow glyphs.</summary>
-        public static float KeyCapWidth(string label) => IsArrow(label) ? KeyCapHeight : Mathf.Max(KeyCapHeight, 32f + label.Length * 24f);
+        public static float KeyCapWidth(string label) => IsArrow(label) ? KeyCapHeight : Mathf.Max(KeyCapHeight, 24f + label.Length * 16f);
 
         private static bool IsArrow(string l) => l == "<" || l == ">" || l == "^" || l == "v";
 
@@ -171,8 +174,8 @@ namespace Shade.UI
             }
             else
             {
-                Text t = CreateText("Label", rt, label, 24, TextAnchor.MiddleCenter, new Color32(24, 20, 30, 255),
-                    Vector2.zero, Vector2.one, new Vector2(0f, 6f), Vector2.zero, outline: false);
+                Text t = CreateText("Label", rt, label, 16, TextAnchor.MiddleCenter, new Color32(24, 20, 30, 255),
+                    Vector2.zero, Vector2.one, new Vector2(0f, 4f), Vector2.zero, outline: false);
             }
             return rt;
         }
@@ -183,7 +186,7 @@ namespace Shade.UI
         /// </summary>
         public static float CreateKeyRow(Transform parent, string[] keys, float rightX, float y)
         {
-            const float gap = 8f, slash = 30f;
+            const float gap = 8f, slash = 24f;
             float total = 0f;
             for (int i = 0; i < keys.Length; i++) total += (keys[i] == "/" ? slash : KeyCapWidth(keys[i])) + (i > 0 ? gap : 0f);
             float x = rightX - total;
@@ -192,7 +195,7 @@ namespace Shade.UI
                 if (i > 0) x += gap;
                 if (keys[i] == "/")
                 {
-                    CreateText("Or", parent, "/", 24, TextAnchor.MiddleCenter, Steel, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                    CreateText("Or", parent, "/", 16, TextAnchor.MiddleCenter, Steel, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                         new Vector2(x, y - 20f), new Vector2(x + slash, y + 20f));
                     x += slash;
                 }

@@ -31,33 +31,35 @@ namespace Shade.Flow
             Vector2 mid = new Vector2(0.5f, 0.5f);
             UiFactory.CreateImage("Shade", c, new Color(0f, 0f, 0f, 0.4f));
 
-            UiFactory.CreateText("Logo", c, "SHADE", 136, TextAnchor.MiddleCenter, UiFactory.Bone, mid, mid, new Vector2(-500f, 300f), new Vector2(500f, 460f));
-            UiFactory.CreateHanko("Hanko", c, mid, new Vector2(430f, 400f), 1f);
-            UiFactory.CreateBrush("Brush", c, mid, new Vector2(0f, 262f), 1.6f);
-            UiFactory.CreateText("Subtitle", c, "Ніндзя-платформер про тінь у нічному лісі", 24, TextAnchor.MiddleCenter, UiFactory.Steel,
-                mid, mid, new Vector2(-700f, 175f), new Vector2(700f, 235f));
+            UiFactory.CreateText("Logo", c, "SHADE", 112, TextAnchor.MiddleCenter, UiFactory.Bone, mid, mid, new Vector2(-500f, 320f), new Vector2(500f, 460f));
+            UiFactory.CreateHanko("Hanko", c, mid, new Vector2(400f, 405f), 0.8f);
+            UiFactory.CreateBrush("Brush", c, mid, new Vector2(0f, 290f), 1.4f);
+            UiFactory.CreateText("Subtitle", c, "Ніндзя-платформер про тінь у нічному лісі", 16, TextAnchor.MiddleCenter, UiFactory.Steel,
+                mid, mid, new Vector2(-700f, 215f), new Vector2(700f, 255f));
 
-            // Controls: neat two-column table (key caps | action) on a scroll panel.
-            float rowH = 62f;
-            float top = 110f;
-            float panelH = Controls.Length * rowH + 150f;
-            UiFactory.CreatePanel("Panel", c, mid, mid, new Vector2(-640f, top - panelH + 20f), new Vector2(640f, top + 20f));
-            UiFactory.CreateText("Header", c, "Керування", 32, TextAnchor.MiddleCenter, UiFactory.Gold, mid, mid,
-                new Vector2(-300f, top - 52f), new Vector2(300f, top - 2f));
-            float y = top - 85f;
-            const float splitX = -160f;
+            // Controls: neat two-column table (key caps | action) on a scroll panel, equal padding inside.
+            float rowH = 52f;
+            const float pad = 48f, gap = 24f;
+            float headerH = 36f, noteH = 24f;
+            float panelH = pad + headerH + gap + Controls.Length * rowH + gap + noteH + pad;
+            float top = 150f; // panel top edge relative to screen centre
+            UiFactory.CreatePanel("Panel", c, mid, mid, new Vector2(-640f, top - panelH), new Vector2(640f, top));
+            UiFactory.CreateText("Header", c, "Керування", 24, TextAnchor.MiddleCenter, UiFactory.Gold, mid, mid,
+                new Vector2(-300f, top - pad - headerH), new Vector2(300f, top - pad));
+            float y = top - pad - headerH - gap - rowH * 0.5f;
+            const float splitX = -140f;
             foreach (var (keys, text) in Controls)
             {
                 UiFactory.CreateKeyRow(c, keys, splitX - 20f, y);
-                UiFactory.CreateText("Action", c, text, 24, TextAnchor.MiddleLeft, UiFactory.Bone, mid, mid,
-                    new Vector2(splitX + 30f, y - 30f), new Vector2(splitX + 560f, y + 30f));
+                UiFactory.CreateText("Action", c, text, 16, TextAnchor.MiddleLeft, UiFactory.Bone, mid, mid,
+                    new Vector2(splitX + 30f, y - rowH * 0.5f), new Vector2(splitX + 560f, y + rowH * 0.5f));
                 y -= rowH;
             }
             UiFactory.CreateText("WallNote", c, "У повітрі біля стіни + стрибок = стрибок від стіни", 16, TextAnchor.MiddleCenter, UiFactory.Steel,
-                mid, mid, new Vector2(-560f, y - 18f), new Vector2(560f, y + 22f));
+                mid, mid, new Vector2(-560f, y + rowH * 0.5f - gap - noteH), new Vector2(560f, y + rowH * 0.5f - gap));
 
-            _prompt = UiFactory.CreateText("Prompt", c, "Enter / Space — почати", 40, TextAnchor.MiddleCenter, UiFactory.Scarf,
-                new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 50f), new Vector2(0f, 120f));
+            _prompt = UiFactory.CreateText("Prompt", c, "Enter / Space — почати", 32, TextAnchor.MiddleCenter, UiFactory.Scarf,
+                new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 56f), new Vector2(0f, 112f));
 
             _fade = ScreenFade.Create(c, 1f);
             StartCoroutine(_fade.FadeTo(0f, 0.6f));

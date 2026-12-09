@@ -21,21 +21,37 @@ namespace Shade.UI
         private Health _health;
         private int _shownHearts = -1;
 
-        private const float HeartSize = 34f;
+        private const float HeartSize = 24f;
         private static readonly Color HeartFull = UiFactory.Scarf;
         private static readonly Color HeartEmpty = new Color(0.25f, 0.24f, 0.32f, 0.7f);
         private static Sprite _heartSprite;
 
         public static LevelHud Create(Transform canvas, string title)
         {
-            RectTransform root = UiFactory.CreateRect("Hud", canvas, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -24f), new Vector2(624f, -24f));
+            const float pad = 24f, gap = 8f, textH = 24f;
+            // Panel sized to its content: title row, stats row, hearts row, equal padding on all sides.
+            RectTransform root = UiFactory.CreateRect("Hud", canvas, new Vector2(0f, 1f), new Vector2(0f, 1f), Vector2.zero, Vector2.zero);
+            root.pivot = new Vector2(0f, 1f);
+            root.anchoredPosition = new Vector2(24f, -24f);
             var hud = root.gameObject.AddComponent<LevelHud>();
-            // Small scroll panel behind the readout (root's top-left is the panel's top-left, with a little padding).
-            UiFactory.CreatePanel("Panel", root, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(-12f, -160f), new Vector2(720f, 12f));
-            hud._title = UiFactory.CreateText("Title", root, title, 24, TextAnchor.UpperLeft, UiFactory.Bone, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(8f, -12f), new Vector2(8f, -12f));
-            hud._stats = UiFactory.CreateText("Stats", root, "", 24, TextAnchor.UpperLeft, UiFactory.Gold, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(8f, -60f), new Vector2(8f, -60f));
-            hud._heartsRoot = UiFactory.CreateRect("Hearts", root, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(8f, -104f), new Vector2(8f, -104f));
+            UiFactory.CreatePanel("Panel", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            hud._title = HudText("Title", root, title, UiFactory.Bone, pad);
+            hud._stats = HudText("Stats", root, "Смертей: 0    00:00.0", UiFactory.Gold, pad + textH + gap);
+            float heartTop = pad + 2f * (textH + gap);
+            hud._heartsRoot = UiFactory.CreateRect("Hearts", root, new Vector2(0f, 1f), new Vector2(0f, 1f), Vector2.zero, Vector2.zero);
+            hud._heartsRoot.anchoredPosition = new Vector2(pad, -heartTop);
+            float width = Mathf.Max(hud._title.preferredWidth, hud._stats.preferredWidth + 48f, 200f) + 2f * pad;
+            root.sizeDelta = new Vector2(width, heartTop + HeartSize + pad);
             return hud;
+        }
+
+        private static Text HudText(string name, RectTransform root, string content, Color color, float top)
+        {
+            Text t = UiFactory.CreateText(name, root, content, 16, TextAnchor.MiddleLeft, color, new Vector2(0f, 1f), new Vector2(0f, 1f));
+            t.rectTransform.pivot = new Vector2(0f, 1f);
+            t.rectTransform.sizeDelta = new Vector2(1200f, 24f);
+            t.rectTransform.anchoredPosition = new Vector2(24f, -top);
+            return t;
         }
 
         /// <summary>Pixel-art heart, drawn once (no art files needed; point filtered so it stays crisp).</summary>
@@ -75,7 +91,7 @@ namespace Shade.UI
                 rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
                 rt.pivot = new Vector2(0f, 1f);
                 rt.sizeDelta = new Vector2(HeartSize * 9f / 8f, HeartSize);
-                rt.anchoredPosition = new Vector2(i * (HeartSize * 9f / 8f + 8f), 0f);
+                rt.anchoredPosition = new Vector2(i * (HeartSize * 9f / 8f + 6f), 0f);
                 _hearts.Add(img);
             }
             _shownHearts = -1;
