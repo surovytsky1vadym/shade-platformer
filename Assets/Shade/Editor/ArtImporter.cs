@@ -8,6 +8,9 @@ namespace Shade.EditorTools
     {
         private const string ArtRoot = "Assets/Shade/Art/";
 
+        /// <summary>Bump when the rules below change so Unity re-imports the art.</summary>
+        public override uint GetVersion() => 2;
+
         private void OnPreprocessTexture()
         {
             if (!assetPath.StartsWith(ArtRoot)) return;
