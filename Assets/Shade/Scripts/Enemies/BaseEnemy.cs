@@ -5,18 +5,19 @@ using UnityEngine;
 
 namespace Shade.Enemies
 {
+    /// <summary>Outcome of a katana hit on an enemy.</summary>
+    public enum SlashResult { Ignored, Blocked, Damaged, Killed }
+
     /// <summary>
     /// Base for every enemy: physics body, environment checks, home-platform bounds, target queries
     /// and a state machine. Concrete enemies only override <see cref="CreateStates"/> to combine behaviours.
     /// Ground enemies never leave their home platform: all movement is clamped to [HomeMinX, HomeMaxX].
     /// </summary>
-    [RequireComponent(typeof(Rigidbody2D), typeof(Collider2D))]
+    [RequireComponent(typeof(Rigidbody2D), typeof(Collider2D), typeof(Health))]
     public abstract class BaseEnemy : MonoBehaviour
     {
         [SerializeField] protected EnemyConfig config;
         [SerializeField] private bool drawGizmos = true;
-        [Tooltip("Katana hits needed to kill this enemy.")]
-        [SerializeField] private int hitsToKill = 2;
 
         public EnemyConfig Config => config;
         public Rigidbody2D Body { get; private set; }
@@ -27,7 +28,8 @@ namespace Shade.Enemies
         public float HomeMinX { get; private set; }
         public float HomeMaxX { get; private set; }
         public Vector2 SpawnPosition { get; private set; }
-        public int HitsTaken { get; private set; }
+        /// <summary>Hit points (maximum from <see cref="EnemyConfig.maxHealth"/>, 1 = dies from a single slash).</summary>
+        public Health Health { get; private set; }
         public bool IsDead => Machine?.Current == _deathState;
         public string StateName => Machine?.Current?.Name ?? "-";
 
@@ -35,6 +37,8 @@ namespace Shade.Enemies
         public State<BaseEnemy> DefaultState { get; protected set; }
 
         public event Action<string> StateChanged;
+        /// <summary>A slash hit the armored front and was blocked (argument: where the attacker stood).</summary>
+        public event Action<Vector2> HitBlocked;
 
         private EnemyHurtState _hurtState;
         private EnemyDeathState _deathState;
@@ -48,6 +52,10 @@ namespace Shade.Enemies
             Body = GetComponent<Rigidbody2D>();
             Collider = GetComponent<Collider2D>();
             Sensor = new BodySensor(Collider, Layers.SolidMask);
+            Health = GetComponent<Health>();
+            Health.Init(config.maxHealth);
+            Health.Damaged += OnDamaged;
+            Health.Died += OnHealthDied;
             Body.freezeRotation = true;
             Body.interpolation = RigidbodyInterpolation2D.Interpolate;
             Body.gravityScale = UsesGravity ? config.gravityScale : 0f;
@@ -83,13 +91,39 @@ namespace Shade.Enemies
 
         // ---- Reactions ------------------------------------------------------------------------
 
-        /// <summary>Counts a katana hit: stun the first time(s), die when <c>hitsToKill</c> is reached.</summary>
-        public void TakeHit(Vector2 from)
+        private void OnDestroy()
         {
-            if (IsDead) return;
-            HitsTaken++;
-            if (HitsTaken >= hitsToKill) Kill();
-            else Hurt(from);
+            if (Health == null) return;
+            Health.Damaged -= OnDamaged;
+            Health.Died -= OnHealthDied;
+        }
+
+        // Hit with hit points left → stun; the last hit → Death (via Died).
+        private void OnDamaged(int amount, Vector2 from)
+        {
+            if (!Health.IsDead) Hurt(from);
+        }
+
+        private void OnHealthDied(Vector2 from) => Machine.ChangeState(_deathState);
+
+        /// <summary>True if a hit from this world point lands on the armored front (the attacker stands on the side the enemy faces).</summary>
+        public bool IsShieldedFrom(Vector2 from) =>
+            config.frontArmored && (from.x - transform.position.x) * Facing > 0.05f;
+
+        /// <summary>
+        /// Katana hit from a point: blocked by the front armor (no damage, <see cref="HitBlocked"/>), otherwise
+        /// removes a hit point — with the default of 1 that is a kill.
+        /// </summary>
+        public SlashResult TakeHit(Vector2 from, int damage = 1)
+        {
+            if (IsDead) return SlashResult.Ignored;
+            if (IsShieldedFrom(from))
+            {
+                HitBlocked?.Invoke(from);
+                return SlashResult.Blocked;
+            }
+            Health.TakeDamage(damage, from);
+            return IsDead ? SlashResult.Killed : SlashResult.Damaged;
         }
 
         /// <summary>Short knockback away from the point and a ~0.3 s stun (state "Hurt"). Ignored when dead.</summary>
@@ -104,7 +138,7 @@ namespace Shade.Enemies
         public void Kill()
         {
             if (IsDead) return;
-            Machine.ChangeState(_deathState);
+            Health.Kill(transform.position); // Died → Death state
         }
 
         /// <summary>Lets flying enemies fall when they die.</summary>

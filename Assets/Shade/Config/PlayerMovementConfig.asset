@@ -45,3 +45,7 @@ MonoBehaviour:
   wallCoyoteTime: 0.08
   knockbackVelocity: {x: 8, y: 9}
   knockbackControlLock: 0.25
+  maxHearts: 3
+  blockPushback: 9
+  blockControlLock: 0.12
+  hitStopDuration: 0.05

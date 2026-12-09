@@ -74,6 +74,10 @@ namespace Shade.Player
         public Vector2 knockbackVelocity = new Vector2(8f, 9f);
         public float knockbackControlLock = 0.25f;
 
+        [Header("Health")]
+        [Tooltip("Hearts at the start and after a respawn.")]
+        [Min(1)] public int maxHearts = 3;
+
         [Header("Hurt / death / attack")]
         [Tooltip("Time without control after taking a hit.")]
         public float hurtDuration = 0.35f;
@@ -86,6 +90,12 @@ namespace Shade.Player
         [Tooltip("Hit box of the slash, relative to the feet; x is mirrored by facing.")]
         public Vector2 attackBoxCenter = new Vector2(0.95f, 0.7f);
         public Vector2 attackBoxSize = new Vector2(1.5f, 1.1f);
+        [Tooltip("Horizontal push away from an armored enemy when the slash is blocked.")]
+        public float blockPushback = 9f;
+        [Tooltip("Short loss of air control after a blocked slash.")]
+        public float blockControlLock = 0.12f;
+        [Tooltip("Freeze-frame length (real seconds) when a slash kills an enemy.")]
+        public float hitStopDuration = 0.05f;
 
         // ---- Derived values -------------------------------------------------------------
 

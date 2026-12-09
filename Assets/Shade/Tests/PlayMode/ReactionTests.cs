@@ -94,7 +94,7 @@ namespace Shade.Tests
         }
 
         [UnityTest]
-        public IEnumerator Attack_LogsOncePerSwing_AndHurtsEnemyInFront()
+        public IEnumerator Attack_LogsOncePerSwing_AndKillsEnemyInFrontInOneHit()
         {
             var (p, input) = OnGround();
             var combat = p.gameObject.AddComponent<PlayerCombat>();
@@ -112,9 +112,11 @@ namespace Shade.Tests
             combat.OnActionEvent("Katana Slash");
             combat.OnActionEvent("Katana Slash");
             combat.OnActionEvent("Something Else");
-            Assert.AreEqual(1, front.HitsTaken);
-            Assert.AreEqual(0, behind.HitsTaken);
-            Assert.AreEqual("Hurt", front.StateName);
+            Assert.IsTrue(front.IsDead, "a normal enemy dies from one slash");
+            Assert.AreEqual("Death", front.StateName);
+            Assert.AreEqual(0, front.Health.Current);
+            Assert.IsFalse(behind.IsDead, "enemy behind the player is not hit");
+            Assert.AreEqual(behind.Health.Max, behind.Health.Current);
 
             input.PressAction(); // cannot re-trigger while the swing is active
             yield return new WaitForFixedUpdate();
@@ -123,17 +125,6 @@ namespace Shade.Tests
 
             yield return Seconds(p.Config.attackDuration + 0.2f);
             Assert.That(p.StateName, Is.EqualTo("Idle").Or.EqualTo("Run"));
-            Assert.AreNotEqual("Hurt", front.StateName, "stun is over");
-
-            // second swing kills (two hits)
-            input.PressAction();
-            yield return new WaitForFixedUpdate();
-            yield return new WaitForFixedUpdate();
-            LogAssert.Expect(LogType.Log, "[Action] Katana Slash");
-            combat.OnActionEvent("Katana Slash");
-            Assert.IsTrue(front.IsDead);
-            Assert.AreEqual("Death", front.StateName);
-            Assert.IsFalse(behind.IsDead);
         }
 
         [UnityTest]
