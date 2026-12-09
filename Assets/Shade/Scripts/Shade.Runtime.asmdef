@@ -1,0 +1,11 @@
+{
+    "name": "Shade.Runtime",
+    "rootNamespace": "Shade",
+    "references": [
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "autoReferenced": true
+}
