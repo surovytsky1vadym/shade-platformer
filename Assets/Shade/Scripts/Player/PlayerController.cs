@@ -71,6 +71,8 @@ namespace Shade.Player
         public event Action<string> ActionPerformed;
 
         private float _lastFallSpeed;
+        private Collider2D _platformCollider;
+        private MovingPlatform _platform;
 
         private void Awake()
         {
@@ -284,7 +286,12 @@ namespace Shade.Player
             transform.position = position;
             Body.linearVelocity = Vector2.zero;
             CanDash = true;
-            CanDoubleJump = true;
+            CanDoubleJump = config.doubleJumpEnabled;
+            JumpedSinceGrounded = false;
+            LastGroundedTime = float.NegativeInfinity;
+            LastWallTime = float.NegativeInfinity;
+            LastWallSide = 0;
+            _lastFallSpeed = 0f;
             ControlLockUntil = float.NegativeInfinity;
             Body.gravityScale = config.GravityScale;
             ChangeState(AirState);
@@ -304,9 +311,14 @@ namespace Shade.Player
         {
             get
             {
-                if (!Sensor.Grounded || Sensor.GroundCollider == null) return Vector2.zero;
-                MovingPlatform platform = Sensor.GroundCollider.GetComponentInParent<MovingPlatform>();
-                return platform != null ? platform.Velocity : Vector2.zero;
+                Collider2D ground = Sensor.GroundCollider;
+                if (!Sensor.Grounded || ground == null) return Vector2.zero;
+                if (ground != _platformCollider)
+                {
+                    _platformCollider = ground;
+                    _platform = ground.GetComponentInParent<MovingPlatform>();
+                }
+                return _platform != null ? _platform.Velocity : Vector2.zero;
             }
         }
 

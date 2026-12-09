@@ -117,6 +117,26 @@ namespace Shade.Tests
         }
 
         [UnityTest]
+        public IEnumerator Teleport_ResetsFallSpeedAndRespectsDoubleJumpSetting()
+        {
+            var cfg = ScriptableObject.CreateInstance<PlayerMovementConfig>();
+            cfg.doubleJumpEnabled = false;
+            var (p, _) = OnGround(cfg);
+            float landedSpeed = -1f;
+            p.Landed += v => landedSpeed = v;
+            p.Teleport(new Vector2(0f, 25f));
+            yield return Seconds(0.8f); // build up a high fall speed
+            Assert.That(-p.Body.linearVelocity.y, Is.GreaterThan(8f), "was falling fast");
+            p.Teleport(new Vector2(0f, 0.3f));
+            Assert.That(p.CanDoubleJump, Is.False, "teleport respects doubleJumpEnabled");
+            Assert.That(p.LastWallSide, Is.EqualTo(0));
+            yield return Seconds(0.5f);
+            Assert.That(landedSpeed, Is.GreaterThanOrEqualTo(0f), "landed");
+            Assert.That(landedSpeed, Is.LessThan(6f), "stale fall speed was cleared");
+            Object.Destroy(cfg);
+        }
+
+        [UnityTest]
         public IEnumerator JumpBuffer_JumpsOnLanding()
         {
             var (p, input) = OnGround();
