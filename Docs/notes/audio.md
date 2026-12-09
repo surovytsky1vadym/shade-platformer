@@ -20,7 +20,7 @@
 
 - **Новий звук:** додати значення в `SoundId`, кліпи `Audio/Sfx/<prefix>_N.wav`, рядок у таблиці `AudioBankBuilder`, запустити `Shade/Build Sound Bank` (або Build Everything).
 - **Викликати з коду:** `AudioService.Play(SoundId.Block, transform.position);` (позиційний) або `AudioService.Play(SoundId.HeartLost);`.
-- Готові, але ще не підключені до геймплею: `Block` (клац броньованого), `HeartLost`, `EnemyKill`, `UiBack`.
+- Підключені підпискою на події в `PlayerAudio`: `Block`, `EnemyKill`, `HeartLost`. Ще не використано: `UiBack`.
 - **Налаштування:** гучності — `AudioService.MasterVolume/SfxVolume/MusicVolume` (0..1).
 
 ## Підключення до префабів
