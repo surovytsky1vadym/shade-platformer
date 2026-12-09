@@ -208,6 +208,7 @@ namespace Shade.EditorTools
             tm.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             tm.fontSize = 48;
             tm.characterSize = 0.06f;
+            tm.lineSpacing = 1.3f;
             tm.anchor = TextAnchor.LowerCenter;
             tm.alignment = TextAlignment.Center;
             tm.color = new Color(0.92f, 0.9f, 0.86f, 1f);

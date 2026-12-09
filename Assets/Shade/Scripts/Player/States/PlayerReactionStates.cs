@@ -61,7 +61,7 @@ namespace Shade.Player
             Body.linearVelocity = v;
 
             if (TimeInState < Config.deathDuration) return;
-            if (RespawnSystem.Instance != null) RespawnSystem.Instance.RespawnPlayer(); // teleports and enters Air
+            if (RespawnSystem.Instance != null) RespawnSystem.Instance.RequestRespawn(); // teleports and enters Air (after the death screen, when enabled)
             else Owner.ChangeState(Owner.AirState);
         }
 

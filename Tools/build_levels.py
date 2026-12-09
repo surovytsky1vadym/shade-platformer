@@ -6,7 +6,7 @@ ASCII format read by the Unity LevelBuilder (Assets/Shade/Levels/*.txt).
 Grid legend:  # solid   ^ spikes   P player start   G goal gate   K checkpoint lantern
               E ashigaru (patrol)  B boar (charge)  T toad (jump to player)
 Meta lines after '---' (coordinates in tiles, y up, 0 = bottom row):
-  sign X Y text...                    wooden sign with a hint
+  sign X Y text...                    wooden sign with a hint ("|" in the text = forced line break)
   platform X Y W DX DY SPEED [DELAY]  moving platform W tiles wide, travels by (DX,DY)
   saw X Y DX DY SPEED [DELAY]         moving saw blade, X Y = blade centre (Y may be fractional)
   trap X Y PERIOD [OFFSET] [W]        timed spike trap, X = left tile, Y = floor height, W tiles wide
@@ -58,7 +58,7 @@ def level1():
     L.fill(0, 0, 22, 3)
     L.put(3, 4, "P")
     L.m("sign 6 4 A/D або стрілки — біг")
-    L.m("sign 12 4 Space — стрибок. Утримуй — вище. Шипи вбивають одразу")
+    L.m("sign 12 4 Space — стрибок. Утримуй — вище.|Шипи вбивають одразу")
     for x in (9, 10):
         L.put(x, 4, "^")
     L.fill(16, 4, 22, 5)
@@ -73,12 +73,12 @@ def level1():
     # 4) Wide gap from the wall top (8 tiles): double jump. Exam: a 6-tile pit, then a patrolling ashigaru
     L.fill(49, 0, 55, 10)
     L.put(51, 11, "K")
-    L.m("sign 53 11 Проліт 6 тайлів: стрибок і ще раз у повітрі. Далі — ворог")
+    L.m("sign 53 11 Проліт 6 тайлів:|стрибок і ще раз у повітрі.|Далі — ворог")
     L.fill(62, 0, 72, 10)
     L.fill(64, 11, 64, 11)
     L.fill(71, 11, 71, 11)
     L.put(68, 11, "E")
-    L.m("sign 62 11 Ворог не б'є, але відкидає. Перестрибуй")
+    L.m("sign 62 11 Ворог забирає серце.|Перестрибуй його або бий J")
 
     # 5) Wall-jump shaft; exam: spikes at the bottom (safe tiles only next to the walls)
     L.fill(73, 0, 80, 10)
@@ -87,8 +87,8 @@ def level1():
         L.put(x, 11, "^")
     L.fill(81, 0, 94, 21)
     L.put(84, 22, "K")
-    L.m("sign 75 11 Притиснись до стіни і стрибай від неї. На дні шипи")
-    L.m("sign 88 22 Shift — ривок. Під низькою стелею тільки ривок")
+    L.m("sign 75 11 Притиснись до стіни і стрибай від неї.|На дні шипи")
+    L.m("sign 88 22 Shift — ривок.|Під низькою стелею тільки ривок")
 
     # 6) Low corridor with three dash-only pits
     L.fill(95, 0, 125, 21)
@@ -103,24 +103,24 @@ def level1():
     a = 126
     L.fill(a, 0, a + 56, 7)
     L.put(a + 3, 8, "K")
-    L.m(f"sign {a+5} 8 J — удар катаною. Ашігару й кабан закриті спереду: перестрибни чи пролети ривком і бий у спину")
+    L.m(f"sign {a+5} 8 J — удар катаною.|Ашігару й кабан закриті спереду:|перестрибни чи пролети ривком|і бий у спину")
     # Ashigaru lane: you have to get behind it
     L.fill(a + 10, 8, a + 10, 8)
     L.fill(a + 22, 8, a + 22, 8)
     L.put(a + 16, 8, "E")
     # Toad lane (slashable from the front)
-    L.m(f"sign {a+23} 8 Жабу і ворона можна вдарити J спереду")
+    L.m(f"sign {a+23} 8 Жабу і ворона можна|вдарити J спереду")
     L.put(a + 28, 8, "T")
     L.fill(a + 34, 8, a + 34, 8)
     L.put(a + 36, 8, "K")
     # Boar lane with an escape ledge (+2)
     L.fill(a + 38, 8, a + 38, 8)
-    L.m(f"sign {a+39} 8 Кабан розганяється. Стрибни через нього й вдар ззаду")
+    L.m(f"sign {a+39} 8 Кабан розганяється.|Стрибни через нього й вдар ззаду")
     L.fill(a + 43, 9, a + 48, 9)
     L.put(a + 50, 8, "B")
     L.fill(a + 54, 8, a + 54, 8)
     # Crow over a spike pit with three small stones
-    L.m(f"sign {a+55} 8 Ворон пікірує. Вдар J, коли підлітає")
+    L.m(f"sign {a+55} 8 Ворон пікірує.|Вдар J, коли підлітає")
     L.clear(a + 57, 0, a + 76, 7)
     L.fill(a + 57, 0, a + 76, 0)
     L.fill(a + 57, 1, a + 76, 1, "^")
@@ -150,7 +150,7 @@ def level2():
     L.put(26, 4, "K")
 
     # 2) Moving platforms (navigation) with a saw over the sliding one; landing on y=8
-    L.m("sign 28 4 Платформи рухаються. Пилка зверху: не стрибай під нею")
+    L.m("sign 28 4 Платформи рухаються.|Пилка зверху: не стрибай під нею")
     L.m("platform 33 4 3 6 0 3.0")
     L.m("saw 37 7.4 0 3.6 2.4")
     L.m("platform 45 4 3 0 4 2.6 0.8")
@@ -158,7 +158,7 @@ def level2():
 
     # 3) Saws (moving): floor sweeper, then two guillotines out of phase
     L.put(54, 8, "K")
-    L.m("sign 56 8 Пилки їздять по рейці. Перестрибуй або проскакуй, коли вони вгорі")
+    L.m("sign 56 8 Пилки їздять по рейці.|Перестрибуй або проскакуй,|коли вони вгорі")
     L.m("saw 61 8.5 8 0 4.0")
     L.put(71, 8, "K")
     L.m("saw 75 9.4 0 4.2 3.4 1.0")
@@ -166,7 +166,7 @@ def level2():
     L.put(85, 8, "K")
 
     # 4) Crumbling bridge (timing) under a swooping crow: five short planks
-    L.m("sign 87 8 Хиткі дошки падають, а ворон пікірує. Не зупиняйся")
+    L.m("sign 87 8 Хиткі дошки падають,|а ворон пікірує.|Не зупиняйся")
     for cx, cy in ((89, 8), (94, 9), (99, 8), (104, 9), (109, 8)):
         L.m(f"crumble {cx} {cy} 2")
     L.m("crow 101 13 -8 0 8 0")
@@ -183,7 +183,7 @@ def level2():
     # 6) Spike-trap corridor (timing): low ceiling, three faster traps with safe islands; then a boar corridor
     L.put(129, 19, "K")
     L.fill(131, 22, 158, 29)
-    L.m("sign 130 19 Шипи б'ють за таймером. Блимання — попередження, шип ще безпечний")
+    L.m("sign 130 19 Шипи б'ють за таймером.|Блимання — попередження:|шип ще безпечний")
     L.m("trap 133 19 2.0 0 5")
     L.m("trap 141 19 1.9 1.0 5")
     L.m("trap 149 19 1.8 0.4 5")
@@ -194,7 +194,7 @@ def level2():
     # High ceiling: boar lane with two short traps; jump over the boar and slash it from behind
     L.fill(159, 26, 190, 29)
     L.put(160, 19, "K")
-    L.m("sign 161 19 Кабан: перестрибни його й вдар ззаду (J). Під ногами шипи")
+    L.m("sign 161 19 Кабан: перестрибни його|й вдар ззаду (J).|Під ногами шипи")
     L.fill(162, 19, 162, 19)
     L.m("trap 167 19 2.2 0 2")
     L.m("trap 172 19 2.2 1.1 2")
@@ -204,7 +204,7 @@ def level2():
     # 7) Enemy yard (NPC): two ashigaru, toad lane, long boar lane with a ledge, crumbling pit under two crows
     L.fill(191, 0, 247, 7)
     L.put(193, 8, "K")
-    L.m("sign 194 8 Ашігару й кабан закриті спереду: бий у спину (J)")
+    L.m("sign 194 8 Ашігару й кабан закриті спереду:|бий у спину (J)")
     L.fill(195, 8, 195, 8)
     L.put(199, 8, "E")
     L.put(205, 8, "E")

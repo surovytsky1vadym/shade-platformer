@@ -7,7 +7,7 @@ namespace Shade.UI
 {
     /// <summary>
     /// Reusable vertical selectable list (pause menu, end screen, future death screen).
-    /// Keyboard: W/S/arrows move, Enter/Space/NumpadEnter confirm. Mouse: hover selects, left click confirms.
+    /// Keyboard: W/S/arrows move, Enter/Space/NumpadEnter/J confirm. Mouse: hover selects, left click confirms.
     /// Reads input every frame (Update) and never uses scaled time, so it works at Time.timeScale = 0.
     ///
     /// Usage:
@@ -26,6 +26,13 @@ namespace Shade.UI
 
         public bool IsOpen => gameObject.activeSelf;
         public int Index { get; private set; }
+
+        /// <summary>The selection moved because of the player's input (keys or mouse); used for UI sounds.</summary>
+        public event Action Moved;
+        /// <summary>An item was confirmed (its callback has just been invoked).</summary>
+        public event Action Confirmed;
+        public event Action Opened;
+        public event Action Closed;
 
         private readonly List<Row> _rows = new List<Row>();
         private Action[] _callbacks = new Action[0];
@@ -96,9 +103,15 @@ namespace Shade.UI
             _openedFrame = Time.frameCount;
             _lastMouse = Input.mousePosition;
             Refresh();
+            Opened?.Invoke();
         }
 
-        public void Close() => gameObject.SetActive(false);
+        public void Close()
+        {
+            bool wasOpen = IsOpen;
+            gameObject.SetActive(false);
+            if (wasOpen) Closed?.Invoke();
+        }
 
         public void Select(int index)
         {
@@ -111,6 +124,7 @@ namespace Shade.UI
         {
             if (_rows.Count == 0 || Time.frameCount == _openedFrame) return;
 
+            int before = Index;
             if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)) Select(Index + 1);
             if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W)) Select(Index - 1);
 
@@ -122,9 +136,15 @@ namespace Shade.UI
                     if (RectTransformUtility.RectangleContainsScreenPoint(_rows[i].rect, mouse, null) && i != Index) Select(i);
             }
 
-            bool confirm = Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Space);
+            if (Index != before) Moved?.Invoke();
+
+            bool confirm = Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.J);
             if (Input.GetMouseButtonDown(0) && RectTransformUtility.RectangleContainsScreenPoint(_rows[Index].rect, mouse, null)) confirm = true;
-            if (confirm) _callbacks[Index]?.Invoke();
+            if (confirm)
+            {
+                Confirmed?.Invoke();
+                _callbacks[Index]?.Invoke();
+            }
         }
 
         private void Refresh()

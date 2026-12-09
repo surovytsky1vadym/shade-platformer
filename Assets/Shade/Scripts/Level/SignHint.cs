@@ -10,15 +10,17 @@ namespace Shade.Level
         public TextMesh shadow; // optional dark copy behind the text
         public float showDistance = 4.5f;
         public float fadeSpeed = 5f;
+        [Range(0f, 1f)] public float farAlpha = 0.6f;
 
-        private float _alpha;
+        private float _alpha = -1f;
 
         private void Update()
         {
             if (text == null) return;
             PlayerController p = PlayerController.Active;
             bool near = p != null && Vector2.Distance(p.transform.position, transform.position) < showDistance;
-            _alpha = Mathf.MoveTowards(_alpha, near ? 1f : 0.25f, fadeSpeed * Time.deltaTime);
+            if (_alpha < 0f) _alpha = farAlpha;
+            _alpha = Mathf.MoveTowards(_alpha, near ? 1f : farAlpha, fadeSpeed * Time.deltaTime);
             Color c = text.color;
             c.a = _alpha;
             text.color = c;

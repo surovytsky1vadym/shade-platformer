@@ -50,6 +50,12 @@ namespace Shade.Core
                     ScreenCapture.CaptureScreenshot(Path.Combine(_dir, $"{s}_{name}_pause.png"));
                     yield return new WaitForSecondsRealtime(0.4f);
                     flow.Resume();
+                    yield return new WaitForSecondsRealtime(0.3f);
+                    Shade.Player.PlayerController.Active?.Die(); // death screen after the death animation
+                    yield return new WaitForSecondsRealtime(2.0f);
+                    ScreenCapture.CaptureScreenshot(Path.Combine(_dir, $"{s}_{name}_death.png"));
+                    yield return new WaitForSecondsRealtime(0.4f);
+                    flow.Retry();
                 }
                 yield return new WaitForSecondsRealtime(0.5f);
                 _log.WriteLine($"scene {s} {name} ok");

@@ -71,6 +71,66 @@ namespace Shade.Tests
             Assert.Contains(SoundId.EnemyHit, _requests);
         }
 
+        private (PlayerController, ScriptedInput, PlayerCombat) CombatPlayer()
+        {
+            _w.Box(new Vector2(0f, -0.5f), new Vector2(80f, 1f));
+            var (p, input) = _w.Player(new Vector2(0f, 0.05f));
+            var combat = p.gameObject.AddComponent<PlayerCombat>();
+            p.gameObject.AddComponent<PlayerAudio>();
+            return (p, input, combat);
+        }
+
+        [UnityTest]
+        public IEnumerator LostHeart_RequestsHeartLost_ButDeathDoesNot()
+        {
+            var (p, _, _) = CombatPlayer();
+            yield return Seconds(0.3f);
+            p.TryHurt(new Vector2(-1f, 0.5f));
+            yield return Seconds(0.1f);
+            Assert.Contains(SoundId.HeartLost, _requests, "a lost heart asks for the heart sound");
+
+            _requests.Clear();
+            yield return Seconds(p.Config.hurtDuration + p.Config.invulnerabilityTime + 0.2f);
+            p.Die();
+            yield return Seconds(0.1f);
+            Assert.Contains(SoundId.PlayerDeath, _requests);
+            Assert.IsFalse(_requests.Contains(SoundId.HeartLost), "dying is not a lost heart");
+        }
+
+        [UnityTest]
+        public IEnumerator Slash_RequestsKillAndBlockSounds()
+        {
+            var (p, input, combat) = CombatPlayer();
+            var plain = ScriptableObject.CreateInstance<EnemyConfig>();
+            plain.patrolSpeed = 0f;
+            var armored = ScriptableObject.CreateInstance<EnemyConfig>();
+            armored.patrolSpeed = 0f;
+            armored.frontArmored = true;
+            var weak = _w.Enemy<PatrolEnemy>(new Vector2(0.9f, 0f), new Vector2(0.7f, 1.3f), plain);
+            yield return Seconds(0.3f);
+
+            input.PressAction();
+            yield return new WaitForFixedUpdate();
+            yield return new WaitForFixedUpdate();
+            LogAssert.Expect(LogType.Log, "[Action] Katana Slash");
+            combat.OnActionEvent("Katana Slash");
+            Assert.Contains(SoundId.EnemyKill, _requests, "a kill asks for the kill sound");
+            Assert.IsFalse(_requests.Contains(SoundId.Block));
+
+            yield return Seconds(p.Config.attackDuration + 0.3f);
+            _requests.Clear();
+            var shield = _w.Enemy<PatrolEnemy>(new Vector2(p.transform.position.x + 0.9f, 0f), new Vector2(0.7f, 1.3f), armored);
+            shield.SetFacing(-1); // faces the player: armored front
+            yield return Seconds(0.1f);
+            input.PressAction();
+            yield return new WaitForFixedUpdate();
+            yield return new WaitForFixedUpdate();
+            LogAssert.Expect(LogType.Log, "[Action] Katana Slash");
+            combat.OnActionEvent("Katana Slash");
+            Assert.Contains(SoundId.Block, _requests, "an armored block asks for the block sound");
+            Assert.IsFalse(_requests.Contains(SoundId.EnemyKill));
+        }
+
         [Test]
         public void SoundBank_EveryId_HasClips()
         {

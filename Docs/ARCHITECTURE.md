@@ -67,12 +67,17 @@
 | Air | стрибок і coyote → ground jump; стіна або wall-coyote → wall jump; `CanDoubleJump` → double | Air |
 | Dash | 0.15 с + зависання 0.04 с або стіна | Air / Grounded (dash-jump скасовує в стрибок) |
 | будь-який | ворог (не invulnerable): `Health` −1 серце, ще є серця | Hurt → через 0.35 с Air/Grounded |
-| будь-який | серця закінчились (`Health.Died`) або небезпека (`Health.Kill`) | Death → через 1.1 с респавн, повні серця |
+| будь-який | серця закінчились (`Health.Died`) або небезпека (`Health.Kill`) | Death → через 1.1 с `RespawnSystem.RequestRespawn()` (екран смерті, див. нижче), повні серця |
 | Grounded / Air | J | Attack → через 0.38 с назад; після самого удару Shift скасовує в Dash |
 
 ### Health і бій
 - **`Health`** (`Scripts/Core`) — лише число й події, жодних знань про стани. `PlayerController` (3 серця з `PlayerMovementConfig.maxHearts`) і `BaseEnemy` (`EnemyConfig.maxHealth`, за замовчуванням 1) підписуються: `Damaged` → Hurt (якщо живий), `Died` → Death. `LevelHud` і VFX читають ті самі події/значення.
 - **Удар катаною:** `PlayerCombat` на Animation Event б'є боксом перед гравцем і викликає `BaseEnemy.TakeHit(from)` → `SlashResult { Ignored, Blocked, Damaged, Killed }`. `EnemyConfig.frontArmored` + гравець з того боку, куди дивиться ворог → `Blocked` (без шкоди, `PlayerController.PushBack`). Події `EnemyKilled` / `SlashBlocked` слухає `CombatFx` (hit-stop, іскри, спалах, тряска).
+
+### Екран смерті
+- Death-стан після `deathDuration` викликає `RespawnSystem.RequestRespawn()`. Якщо `deathScreenEnabled` (його вмикає `LevelBuilder`), система один раз піднімає `DeathScreenRequested` і чекає вибору (`AwaitingConfirmation`), інакше респавнить одразу (так працюють тести). Падіння нижче `killY` теж іде через `Die()` → Death → екран.
+- `LevelFlow` показує `DeathScreen` (панель, мазок, ханко, `MenuList`: «Спробувати знову» вибрано одразу, «Головне меню»), зупиняє таймер, ігнорує Esc/R. «Спробувати знову» → `RespawnSystem.ConfirmRespawn()` → `RespawnPlayer()` (+1 смерть, повні серця, чекпоінт); «Головне меню» → `QuitToMenu`. Гравець лишається мертвим (`IsDead`), тому подвійних смертей немає.
+- Звуки меню слухає `SceneAudioWatcher` через події `MenuList` (`Moved/Confirmed/Opened/Closed`).
 
 ### BaseEnemy
 - **При старті** сканує свою платформу (`HomeMinX..HomeMaxX`). `MoveHorizontal` і стрибки затискаються в ці межі, тому ворог фізично не може зійти з платформи.
@@ -93,5 +98,5 @@
 
 ## 4. Перевірка
 
-- **42 PlayMode-тести** (`Tools/run_tests.sh`): рух, вороги, реакції, атака й Animation Event, перешкоди, ігровий цикл.
+- **48 PlayMode-тестів** (`Tools/run_tests.sh`): рух, вороги, реакції, атака й Animation Event, перешкоди, ігровий цикл.
 - **Smoke-test білду:** `Shade.app/Contents/MacOS/Shade -shade-smoketest <dir>` проходить усі сцени, зберігає скриншоти й лог помилок.

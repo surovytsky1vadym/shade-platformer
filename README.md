@@ -17,6 +17,7 @@
 | Стрибок від стіни | притиснись до стіни в повітрі → стрибок |
 | Удар катаною (вбиває з одного влучання; броньованих Ashigaru і Boar — лише ззаду) | J |
 | Пауза / рестарт рівня | Esc / R |
+| Меню (пауза, екран смерті, фінал) | W/S або ↑/↓ — вибір, Space / Enter / J або клік — ок |
 | Debug-оверлей руху | F1 |
 | Тест реакцій: зняти серце / вбити гравця | H / N |
 | Тест реакцій: поранити / вбити найближчого ворога | U / I |
@@ -31,7 +32,7 @@
 
 - `Shade ▸ Build Everything` — шари, префаби, рівні та Build Settings.
 - з терміналу: `Tools/unity.sh BuildEverything`, `Tools/unity.sh BuildMac` (білд у `Builds/macOS/Shade.app`).
-- тести: `Tools/run_tests.sh` (42 PlayMode-тести, headless).
+- тести: `Tools/run_tests.sh` (48 PlayMode-тестів, headless).
 - smoke-test білду: `Builds/macOS/Shade.app/Contents/MacOS/Shade -shade-smoketest <папка>`.
 
 ## Архітектура руху
