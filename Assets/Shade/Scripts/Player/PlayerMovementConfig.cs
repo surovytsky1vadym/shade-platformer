@@ -90,7 +90,10 @@ namespace Shade.Player
         [Tooltip("Hit box of the slash, relative to the feet; x is mirrored by facing.")]
         public Vector2 attackBoxCenter = new Vector2(0.95f, 0.7f);
         public Vector2 attackBoxSize = new Vector2(1.5f, 1.1f);
-        [Tooltip("Horizontal push away from an armored enemy when the slash is blocked.")]
+        [Tooltip("Sweep box of the dash (it is an attack), relative to the feet; x is mirrored by facing.")]
+        public Vector2 dashBoxCenter = new Vector2(0.45f, 0.7f);
+        public Vector2 dashBoxSize = new Vector2(2.1f, 1.5f);
+        [Tooltip("Horizontal push away from an armored enemy when the slash is blocked while invulnerable.")]
         public float blockPushback = 9f;
         [Tooltip("Short loss of air control after a blocked slash.")]
         public float blockControlLock = 0.12f;

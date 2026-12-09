@@ -78,7 +78,7 @@ def level1():
     L.fill(64, 11, 64, 11)
     L.fill(71, 11, 71, 11)
     L.put(68, 11, "E")
-    L.m("sign 62 11 Ворог забирає серце.|Перестрибуй його або бий J")
+    L.m("sign 62 11 Ворог забирає серце.|Перестрибуй його або вдар ривком")
 
     # 5) Wall-jump shaft; exam: spikes at the bottom (safe tiles only next to the walls)
     L.fill(73, 0, 80, 10)
@@ -88,7 +88,7 @@ def level1():
     L.fill(81, 0, 94, 21)
     L.put(84, 22, "K")
     L.m("sign 75 11 Притиснись до стіни і стрибай від неї.|На дні шипи")
-    L.m("sign 88 22 Shift — ривок.|Під низькою стелею тільки ривок")
+    L.m("sign 88 22 Shift — ривок і удар.|Під низькою стелею тільки ривок")
 
     # 6) Low corridor with three dash-only pits
     L.fill(95, 0, 125, 21)
@@ -103,24 +103,24 @@ def level1():
     a = 126
     L.fill(a, 0, a + 56, 7)
     L.put(a + 3, 8, "K")
-    L.m(f"sign {a+5} 8 J — удар катаною.|Ашігару й кабан закриті спереду:|перестрибни чи пролети ривком|і бий у спину")
+    L.m(f"sign {a+5} 8 Shift — ривок-удар (J теж б'є).|Щит і броня спереду: ривок у лоб|забирає серце. Бий у спину")
     # Ashigaru lane: you have to get behind it
     L.fill(a + 10, 8, a + 10, 8)
     L.fill(a + 22, 8, a + 22, 8)
     L.put(a + 16, 8, "E")
     # Toad lane (slashable from the front)
-    L.m(f"sign {a+23} 8 Жабу і ворона можна|вдарити J спереду")
+    L.m(f"sign {a+23} 8 Жабу і ворона можна|вбити ривком спереду")
     L.put(a + 28, 8, "T")
     L.fill(a + 34, 8, a + 34, 8)
     L.put(a + 36, 8, "K")
     # Boar lane with an escape ledge (+2)
     L.fill(a + 38, 8, a + 38, 8)
-    L.m(f"sign {a+39} 8 Кабан розганяється.|Стрибни через нього й вдар ззаду")
+    L.m(f"sign {a+39} 8 Кабан розганяється.|Стрибни через нього й ривком у спину")
     L.fill(a + 43, 9, a + 48, 9)
     L.put(a + 50, 8, "B")
     L.fill(a + 54, 8, a + 54, 8)
     # Crow over a spike pit with three small stones
-    L.m(f"sign {a+55} 8 Ворон пікірує.|Вдар J, коли підлітає")
+    L.m(f"sign {a+55} 8 Ворон пікірує.|Пролети ривком крізь нього")
     L.clear(a + 57, 0, a + 76, 7)
     L.fill(a + 57, 0, a + 76, 0)
     L.fill(a + 57, 1, a + 76, 1, "^")
@@ -194,7 +194,7 @@ def level2():
     # High ceiling: boar lane with two short traps; jump over the boar and slash it from behind
     L.fill(159, 26, 190, 29)
     L.put(160, 19, "K")
-    L.m("sign 161 19 Кабан: перестрибни його|й вдар ззаду (J).|Під ногами шипи")
+    L.m("sign 161 19 Кабан: перестрибни його|й ривком у спину.|Під ногами шипи")
     L.fill(162, 19, 162, 19)
     L.m("trap 167 19 2.2 0 2")
     L.m("trap 172 19 2.2 1.1 2")
@@ -204,7 +204,7 @@ def level2():
     # 7) Enemy yard (NPC): two ashigaru, toad lane, long boar lane with a ledge, crumbling pit under two crows
     L.fill(191, 0, 247, 7)
     L.put(193, 8, "K")
-    L.m("sign 194 8 Ашігару й кабан закриті спереду:|бий у спину (J)")
+    L.m("sign 194 8 Ашігару й кабан закриті спереду:|бий ривком у спину")
     L.fill(195, 8, 195, 8)
     L.put(199, 8, "E")
     L.put(205, 8, "E")

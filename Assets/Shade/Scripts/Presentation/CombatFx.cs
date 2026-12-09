@@ -8,7 +8,7 @@ namespace Shade.Presentation
     /// <summary>
     /// Feedback for the katana, driven only by <see cref="PlayerCombat"/> events:
     /// a kill gives a short hit-stop, a white flash on the enemy and a small shake; a blocked slash
-    /// (armored front) gives a "clang" — sparks, a quick flash on the enemy and a short shake without sound.
+    /// (armored front, the player then loses a heart) gives a "clang" — sparks, a quick flash on the enemy and a short shake.
     /// Never changes gameplay (the push-back after a block is done by <see cref="PlayerController.PushBack"/>).
     /// </summary>
     [RequireComponent(typeof(PlayerCombat))]
