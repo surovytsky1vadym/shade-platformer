@@ -4978,9 +4978,10 @@ GameObject:
   - component: {fileID: 7395066409351235590}
   - component: {fileID: 7847867531138227679}
   - component: {fileID: 1185633651112746025}
+  - component: {fileID: 3026796706023414194}
   - component: {fileID: 3215168632788490157}
   - component: {fileID: 3193311361685268370}
-  - component: {fileID: 3026796706023414194}
+  - component: {fileID: 1713627248738120319}
   m_Layer: 8
   m_Name: Boar
   m_TagString: Untagged
@@ -5119,6 +5120,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Shade.Runtime::Shade.Enemies.EnemyVisual
   enemy: {fileID: 7847867531138227679}
   visual: {fileID: 8109085888153365194}
+--- !u!114 &3026796706023414194
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6854835813897935671}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ad1e9a812896412c8a23637558f296a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Shade.Runtime::Shade.Animation.EnemyAnimationDriver
+  animator: {fileID: 8238976482680160915}
 --- !u!114 &3215168632788490157
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5156,7 +5170,7 @@ MonoBehaviour:
   deathShake: 0.06
   darkCount: 16
   accentCount: 8
---- !u!114 &3026796706023414194
+--- !u!114 &1713627248738120319
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -5165,10 +5179,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 6854835813897935671}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6ad1e9a812896412c8a23637558f296a, type: 3}
+  m_Script: {fileID: 11500000, guid: d60a2bae667c9452b9199bc85e9da9f6, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Shade.Runtime::Shade.Animation.EnemyAnimationDriver
-  animator: {fileID: 8238976482680160915}
+  m_EditorClassIdentifier: Shade.Runtime::Shade.Audio.EnemyAudio
+  enemy: {fileID: 0}
 --- !u!1 &7108960779105829550
 GameObject:
   m_ObjectHideFlags: 0

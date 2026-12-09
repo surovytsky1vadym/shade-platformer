@@ -4958,6 +4958,7 @@ GameObject:
   - component: {fileID: 2971221484418585499}
   - component: {fileID: 3491996535964144335}
   - component: {fileID: 5734277944791786737}
+  - component: {fileID: 3222114890040071924}
   m_Layer: 0
   m_Name: Checkpoint
   m_TagString: Untagged
@@ -5067,6 +5068,18 @@ MonoBehaviour:
   glowFadeTime: 0.6
   sparkColor: {r: 1, g: 0.72, b: 0.3, a: 1}
   sparkOrigin: {x: 0, y: 0.85}
+--- !u!114 &3222114890040071924
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4624861185133552204}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 744a40ae74c9446e1a5270ca60e29505, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Shade.Runtime::Shade.Audio.CheckpointAudio
 --- !u!1 &7923500710588784708
 GameObject:
   m_ObjectHideFlags: 0

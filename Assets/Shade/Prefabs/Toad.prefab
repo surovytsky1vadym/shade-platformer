@@ -5069,9 +5069,10 @@ GameObject:
   - component: {fileID: 7532213215866829462}
   - component: {fileID: 6976528830171469464}
   - component: {fileID: 8776240794842885051}
+  - component: {fileID: 2859005686039753015}
   - component: {fileID: 6220413337972714687}
   - component: {fileID: 759712123948114061}
-  - component: {fileID: 2859005686039753015}
+  - component: {fileID: 1588021625826622980}
   m_Layer: 8
   m_Name: Toad
   m_TagString: Untagged
@@ -5210,6 +5211,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Shade.Runtime::Shade.Enemies.EnemyVisual
   enemy: {fileID: 6976528830171469464}
   visual: {fileID: 1014169350497670380}
+--- !u!114 &2859005686039753015
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5059062177511854537}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ad1e9a812896412c8a23637558f296a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Shade.Runtime::Shade.Animation.EnemyAnimationDriver
+  animator: {fileID: 7137997620270636799}
 --- !u!114 &6220413337972714687
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5247,7 +5261,7 @@ MonoBehaviour:
   deathShake: 0.06
   darkCount: 16
   accentCount: 8
---- !u!114 &2859005686039753015
+--- !u!114 &1588021625826622980
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -5256,7 +5270,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 5059062177511854537}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6ad1e9a812896412c8a23637558f296a, type: 3}
+  m_Script: {fileID: 11500000, guid: d60a2bae667c9452b9199bc85e9da9f6, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Shade.Runtime::Shade.Animation.EnemyAnimationDriver
-  animator: {fileID: 7137997620270636799}
+  m_EditorClassIdentifier: Shade.Runtime::Shade.Audio.EnemyAudio
+  enemy: {fileID: 0}

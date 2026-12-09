@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 4435468408581375864}
   - component: {fileID: 4569287246032884607}
   - component: {fileID: 6504469690010388111}
+  - component: {fileID: 4965412727576583491}
   m_Layer: 6
   m_Name: CrumblingPlatform
   m_TagString: Untagged
@@ -97,6 +98,18 @@ MonoBehaviour:
   shakeAmplitude: 0.05
   body: {fileID: 4569287246032884607}
   sprite: {fileID: 2731521056346296138}
+--- !u!114 &4965412727576583491
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3800559250571734863}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aff0706264d534521ad35da3b762eaaf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Shade.Runtime::Shade.Audio.CrumbleAudio
 --- !u!1 &8698074448592332898
 GameObject:
   m_ObjectHideFlags: 0

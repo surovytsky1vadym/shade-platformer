@@ -103,6 +103,7 @@ GameObject:
   - component: {fileID: 1549803169359496569}
   - component: {fileID: 4840199722722792929}
   - component: {fileID: 6908428746754602136}
+  - component: {fileID: 1356493882308746956}
   m_Layer: 9
   m_Name: Saw
   m_TagString: Untagged
@@ -209,3 +210,19 @@ MonoBehaviour:
   startDelay: 0
   blade: {fileID: 7720699690544907774}
   spinSpeed: 540
+--- !u!114 &1356493882308746956
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6098605263003375242}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8c9b4c1ecbfe4e3fb79851d6e3fe002, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Shade.Runtime::Shade.Audio.AudioLoop
+  id: 27
+  spatial: 1
+  alwaysOn: 1
+  fadeSpeed: 6

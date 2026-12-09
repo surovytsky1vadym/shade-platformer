@@ -5069,9 +5069,10 @@ GameObject:
   - component: {fileID: 3531910204780177152}
   - component: {fileID: 4459866816501788460}
   - component: {fileID: 1092223686963984481}
+  - component: {fileID: 6866840628573460848}
   - component: {fileID: 449884845266296557}
   - component: {fileID: 3163257049175195211}
-  - component: {fileID: 6866840628573460848}
+  - component: {fileID: 781112424748888300}
   m_Layer: 8
   m_Name: Ashigaru
   m_TagString: Untagged
@@ -5210,6 +5211,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Shade.Runtime::Shade.Enemies.EnemyVisual
   enemy: {fileID: 4459866816501788460}
   visual: {fileID: 669192708531421185}
+--- !u!114 &6866840628573460848
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5371537914298317034}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ad1e9a812896412c8a23637558f296a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Shade.Runtime::Shade.Animation.EnemyAnimationDriver
+  animator: {fileID: 573492984309810758}
 --- !u!114 &449884845266296557
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5247,7 +5261,7 @@ MonoBehaviour:
   deathShake: 0.06
   darkCount: 16
   accentCount: 8
---- !u!114 &6866840628573460848
+--- !u!114 &781112424748888300
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -5256,7 +5270,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 5371537914298317034}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6ad1e9a812896412c8a23637558f296a, type: 3}
+  m_Script: {fileID: 11500000, guid: d60a2bae667c9452b9199bc85e9da9f6, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Shade.Runtime::Shade.Animation.EnemyAnimationDriver
-  animator: {fileID: 573492984309810758}
+  m_EditorClassIdentifier: Shade.Runtime::Shade.Audio.EnemyAudio
+  enemy: {fileID: 0}

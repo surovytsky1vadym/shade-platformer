@@ -14,9 +14,10 @@ GameObject:
   - component: {fileID: 3568649654469828137}
   - component: {fileID: 8256626977692560368}
   - component: {fileID: 329720089387081129}
+  - component: {fileID: 8196662684437102026}
   - component: {fileID: 7655245750674141832}
   - component: {fileID: 7884042532824025924}
-  - component: {fileID: 8196662684437102026}
+  - component: {fileID: 5053180554332675251}
   m_Layer: 8
   m_Name: Crow
   m_TagString: Untagged
@@ -148,6 +149,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Shade.Runtime::Shade.Enemies.EnemyVisual
   enemy: {fileID: 8256626977692560368}
   visual: {fileID: 8263486493059268998}
+--- !u!114 &8196662684437102026
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 610397297527571212}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ad1e9a812896412c8a23637558f296a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Shade.Runtime::Shade.Animation.EnemyAnimationDriver
+  animator: {fileID: 1130242740376673916}
 --- !u!114 &7655245750674141832
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -185,7 +199,7 @@ MonoBehaviour:
   deathShake: 0.06
   darkCount: 16
   accentCount: 8
---- !u!114 &8196662684437102026
+--- !u!114 &5053180554332675251
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -194,10 +208,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 610397297527571212}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6ad1e9a812896412c8a23637558f296a, type: 3}
+  m_Script: {fileID: 11500000, guid: d60a2bae667c9452b9199bc85e9da9f6, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Shade.Runtime::Shade.Animation.EnemyAnimationDriver
-  animator: {fileID: 1130242740376673916}
+  m_EditorClassIdentifier: Shade.Runtime::Shade.Audio.EnemyAudio
+  enemy: {fileID: 0}
 --- !u!1 &1051151994585536003
 GameObject:
   m_ObjectHideFlags: 0
