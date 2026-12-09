@@ -86,22 +86,31 @@ namespace Shade.Flow
             _pause.Close();
             // A key pressed while paused must not become a buffered jump after resuming.
             PlayerController p = PlayerController.Active;
-            if (p != null && p.Input != null) { p.Input.ConsumeJump(); p.Input.ConsumeDash(); }
+            if (p != null && p.Input != null) { p.Input.ConsumeJump(); p.Input.ConsumeDash(); p.Input.ConsumeAction(); }
+        }
+
+        /// <summary>Leaving the level: closes the pause overlay and stops the player counting deaths or reacting to input.</summary>
+        private void BeginTransition()
+        {
+            _transitioning = true;
+            IsPaused = false;
+            _pause.Close();
+            if (_respawn != null) _respawn.Respawned -= _session.RegisterDeath;
+            PlayerController p = PlayerController.Active;
+            if (p != null) p.InputEnabled = false;
         }
 
         public void Restart()
         {
             if (_transitioning) return;
-            _transitioning = true;
-            IsPaused = false;
+            BeginTransition();
             StartCoroutine(SceneTransition.Load(_fade, SceneManager.GetActiveScene().buildIndex, 0.3f));
         }
 
         private void QuitToMenu()
         {
             if (_transitioning) return;
-            _transitioning = true;
-            IsPaused = false;
+            BeginTransition();
             _session.TimerRunning = false;
             StartCoroutine(SceneTransition.Load(_fade, Mathf.Max(0, LevelCatalog.IndexOf(LevelCatalog.TitleScene)), 0.4f));
         }
