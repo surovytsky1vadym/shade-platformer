@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Shade.Core;
+using Shade.Enemies;
 using UnityEngine;
 
 namespace Shade.Player
@@ -42,10 +43,15 @@ namespace Shade.Player
             if (Time.time < _nextContact) return;
             filter.layerMask = Layers.EnemyMask;
             _hits.Clear();
-            if (Physics2D.OverlapBox(b.center, b.size * 0.85f, 0f, filter, _hits) > 0)
+            Physics2D.OverlapBox(b.center, b.size * 0.85f, 0f, filter, _hits);
+            foreach (Collider2D hit in _hits)
             {
+                // Dead enemies stay in the scene for a moment but are harmless.
+                var enemy = hit.GetComponent<BaseEnemy>();
+                if (enemy != null && enemy.IsDead) continue;
                 _nextContact = Time.time + contactCooldown;
-                EnemyTouched?.Invoke(_hits[0]);
+                EnemyTouched?.Invoke(hit);
+                break;
             }
         }
     }

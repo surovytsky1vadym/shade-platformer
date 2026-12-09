@@ -32,6 +32,9 @@ namespace Shade.Player
         public PlayerAirState AirState { get; private set; }
         public PlayerDashState DashState { get; private set; }
         public PlayerWallSlideState WallSlideState { get; private set; }
+        public PlayerHurtState HurtState { get; private set; }
+        public PlayerDeathState DeathState { get; private set; }
+        public PlayerAttackState AttackState { get; private set; }
 
         /// <summary>+1 facing right, -1 facing left.</summary>
         public int Facing { get; private set; } = 1;
@@ -48,6 +51,11 @@ namespace Shade.Player
         /// <summary>Gameplay freeze (cutscenes, death, level transition).</summary>
         public bool InputEnabled { get; set; } = true;
 
+        /// <summary>No new hits are accepted until this time (set by the hurt state).</summary>
+        public float InvulnerableUntil { get; set; } = float.NegativeInfinity;
+        public bool IsInvulnerable => Time.time < InvulnerableUntil;
+        public bool IsDead => Machine?.Current == DeathState;
+
         public string StateName => Machine?.Current?.Name ?? "-";
 
         public event Action<JumpKind> Jumped;
@@ -55,6 +63,12 @@ namespace Shade.Player
         public event Action<float> Landed;
         public event Action Dashed;
         public event Action<string> StateChanged;
+        /// <summary>Raised when the player takes a hit (hurt state entered).</summary>
+        public event Action Hurt;
+        /// <summary>Raised when the player dies (death state entered).</summary>
+        public event Action Died;
+        /// <summary>Raised when an action (e.g. "Katana Slash") actually happens — fired by the animation event.</summary>
+        public event Action<string> ActionPerformed;
 
         private float _lastFallSpeed;
 
@@ -76,6 +90,9 @@ namespace Shade.Player
             AirState = new PlayerAirState(this);
             DashState = new PlayerDashState(this);
             WallSlideState = new PlayerWallSlideState(this);
+            HurtState = new PlayerHurtState(this);
+            DeathState = new PlayerDeathState(this);
+            AttackState = new PlayerAttackState(this);
 
             Machine = new StateMachine<PlayerController>();
             Machine.Changed += (_, next) => StateChanged?.Invoke(next.Name);
@@ -126,6 +143,9 @@ namespace Shade.Player
             InputEnabled && Input != null && config.dashEnabled && CanDash &&
             Time.time - Input.LastDashPressTime <= config.jumpBufferTime &&
             Time.time - LastDashTime >= config.dashCooldown;
+
+        public bool AttackRequested =>
+            InputEnabled && Input != null && Time.time - Input.LastActionPressTime <= config.jumpBufferTime;
 
         public bool CoyoteAvailable => !JumpedSinceGrounded && Time.time - LastGroundedTime <= config.coyoteTime;
 
@@ -236,6 +256,26 @@ namespace Shade.Player
             JumpedSinceGrounded = true;
             ChangeState(AirState);
         }
+
+        /// <summary>Enemy hit: knockback away from the point and a short stun. False if ignored (invulnerable or dead).</summary>
+        public bool TryHurt(Vector2 from)
+        {
+            if (IsDead || IsInvulnerable) return false;
+            HurtState.Source = from;
+            Machine.ChangeState(HurtState);
+            return true;
+        }
+
+        /// <summary>Hazard or debug kill: enters the death state; the respawn happens when it finishes.</summary>
+        public void Die()
+        {
+            if (IsDead) return;
+            Machine.ChangeState(DeathState);
+        }
+
+        internal void NotifyHurt() => Hurt?.Invoke();
+        internal void NotifyDied() => Died?.Invoke();
+        public void NotifyActionPerformed(string action) => ActionPerformed?.Invoke(action);
 
         /// <summary>Instantly moves the player (respawn, level start) and resets movement state.</summary>
         public void Teleport(Vector2 position)

@@ -10,5 +10,6 @@ namespace Shade.Tests
         public void PressJump() { LastJumpPressTime = Time.time; JumpHeld = true; }
         public void ReleaseJump() => JumpHeld = false;
         public void PressDash() => LastDashPressTime = Time.time;
+        public void PressAction() => LastActionPressTime = Time.time;
     }
 }

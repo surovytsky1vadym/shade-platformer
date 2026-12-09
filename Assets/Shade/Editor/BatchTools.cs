@@ -15,6 +15,7 @@ namespace Shade.EditorTools
         {
             ProjectSetup.Run();
             AssetDatabase.Refresh(ImportAssetOptions.ForceUpdate);
+            AnimatorBuilder.BuildAll(); // clips/controllers first: prefab hooks reference them
             PrefabFactory.BuildAll();
             LevelBuilder.BuildAllLevels();
             AssetDatabase.SaveAssets();
