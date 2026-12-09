@@ -4,7 +4,12 @@ using UnityEngine;
 
 namespace Shade.CameraSystem
 {
-    /// <summary>Smooth follow camera with horizontal look-ahead and optional level bounds.</summary>
+    /// <summary>
+    /// Smooth follow camera with horizontal look-ahead and optional level bounds.
+    /// Execution order 100: after everything that moves in LateUpdate with the default order, and before
+    /// <see cref="Level.ParallaxLayer"/> (200) and CameraShake (1000), so layers always read the final camera position.
+    /// </summary>
+    [DefaultExecutionOrder(100)]
     [RequireComponent(typeof(Camera))]
     public class CameraFollow : MonoBehaviour
     {
@@ -13,6 +18,11 @@ namespace Shade.CameraSystem
         [Tooltip("Seconds to catch up horizontally / vertically.")]
         public float smoothX = 0.12f;
         public float smoothY = 0.2f;
+        [Tooltip("Horizontal catch-up time at dash speed. A dash is 3.5 units in 0.15 s: with the normal smoothing the player shoots " +
+                 "ahead of the camera and then slides back across the screen, which reads as a freeze and jitter.")]
+        public float dashSmoothX = 0.07f;
+        [Tooltip("Horizontal speed (units/s) where the camera starts tightening, and where it is fully tight.")]
+        public Vector2 tightenSpeeds = new Vector2(9f, 18f);
         [Tooltip("Camera leads this far in the facing direction.")]
         public float lookAhead = 2.2f;
         public float lookAheadSmooth = 0.4f;
@@ -73,7 +83,9 @@ namespace Shade.CameraSystem
 
             Vector2 goal = (Vector2)target.position + offset + new Vector2(_ahead, -_down);
             Vector3 p = transform.position;
-            p.x = Mathf.SmoothDamp(p.x, goal.x, ref _velX, smoothX);
+            float speedX = player != null ? Mathf.Abs(player.Body.linearVelocity.x) : 0f;
+            float tight = Mathf.InverseLerp(tightenSpeeds.x, tightenSpeeds.y, speedX);
+            p.x = Mathf.SmoothDamp(p.x, goal.x, ref _velX, Mathf.Lerp(smoothX, dashSmoothX, tight));
             p.y = Mathf.SmoothDamp(p.y, goal.y, ref _velY, smoothY);
             transform.position = Clamp(p);
         }
