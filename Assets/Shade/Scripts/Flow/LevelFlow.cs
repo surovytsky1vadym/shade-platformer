@@ -19,10 +19,13 @@ namespace Shade.Flow
         private GameSession _session;
         private ScreenFade _fade;
         private PauseMenu _pause;
+        private DeathScreen _death;
         private RespawnSystem _respawn;
         private bool _transitioning;
 
         public bool IsPaused { get; private set; }
+        /// <summary>True while the death screen is shown (pause and restart keys are ignored).</summary>
+        public bool IsDeathScreenOpen => _death != null && _death.IsOpen;
 
         private void Awake()
         {
@@ -35,11 +38,14 @@ namespace Shade.Flow
             CheckpointArrow.Create(canvas.transform);
             TitleCard card = TitleCard.Create(canvas.transform, title);
             _pause = PauseMenu.Create(canvas.transform);
+            _death = DeathScreen.Create(canvas.transform);
             _fade = ScreenFade.Create(canvas.transform, 1f);
 
             _pause.ResumeChosen += Resume;
             _pause.RestartChosen += Restart;
             _pause.QuitChosen += QuitToMenu;
+            _death.RetryChosen += Retry;
+            _death.QuitChosen += QuitToMenu;
             _session.BeginLevel();
             StartCoroutine(Intro(card));
         }
@@ -51,12 +57,18 @@ namespace Shade.Flow
         private void Start()
         {
             _respawn = RespawnSystem.Instance;
-            if (_respawn != null) _respawn.Respawned += _session.RegisterDeath;
+            if (_respawn == null) return;
+            _respawn.Respawned += _session.RegisterDeath;
+            _respawn.DeathScreenRequested += ShowDeathScreen;
         }
 
         private void OnDestroy()
         {
-            if (_respawn != null) _respawn.Respawned -= _session.RegisterDeath;
+            if (_respawn != null)
+            {
+                _respawn.Respawned -= _session.RegisterDeath;
+                _respawn.DeathScreenRequested -= ShowDeathScreen;
+            }
             if (IsPaused) Time.timeScale = 1f;
         }
 
@@ -68,13 +80,33 @@ namespace Shade.Flow
 
         private void Update()
         {
-            if (_transitioning) return;
+            if (_transitioning || IsDeathScreenOpen) return;
             if (Input.GetKeyDown(KeyCode.Escape)) { if (IsPaused) Resume(); else Pause(); }
             else if (Input.GetKeyDown(KeyCode.R)) Restart();
         }
 
+        private void ShowDeathScreen()
+        {
+            if (_transitioning) return;
+            if (IsPaused) Resume();
+            _session.TimerRunning = false;
+            _death.Open();
+        }
+
+        /// <summary>Death screen "retry": respawn at the last checkpoint with full hearts (counts the death once).</summary>
+        public void Retry()
+        {
+            if (_transitioning || !IsDeathScreenOpen) return;
+            _death.Close();
+            _session.TimerRunning = true;
+            if (_respawn != null) _respawn.ConfirmRespawn();
+            PlayerController p = PlayerController.Active;
+            if (p != null && p.Input != null) { p.Input.ConsumeJump(); p.Input.ConsumeDash(); p.Input.ConsumeAction(); }
+        }
+
         public void Pause()
         {
+            if (IsDeathScreenOpen) return;
             IsPaused = true;
             Time.timeScale = 0f;
             _pause.Open();
@@ -96,6 +128,7 @@ namespace Shade.Flow
             _transitioning = true;
             IsPaused = false;
             _pause.Close();
+            _death.Close();
             if (_respawn != null) _respawn.Respawned -= _session.RegisterDeath;
             PlayerController p = PlayerController.Active;
             if (p != null) p.InputEnabled = false;

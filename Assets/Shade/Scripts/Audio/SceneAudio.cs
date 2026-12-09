@@ -36,13 +36,13 @@ namespace Shade.Audio
     }
 
     /// <summary>
-    /// Listens for the goal gate and the pause menu (its public events plus IsOpen) and the title start key.
-    /// Lives in the scene, so it disappears with it.
+    /// Listens for the goal gate, every <see cref="MenuList"/> in the scene (pause, death, end: move / confirm /
+    /// open / close sounds from its events) and the title start key. Lives in the scene, so it disappears with it.
     /// </summary>
     public class SceneAudioWatcher : MonoBehaviour
     {
-        private PauseMenu _pause;
-        private bool _pauseWasOpen;
+        private MenuList[] _lists = new MenuList[0];
+        private int _confirmFrame = -1;
         private bool _titleStarted;
         private bool _isTitle;
 
@@ -51,41 +51,53 @@ namespace Shade.Audio
         private void OnDisable()
         {
             LevelGoal.Reached -= OnGoal;
-            if (_pause != null) _pause.RestartChosen -= OnConfirm;
-            if (_pause != null) _pause.QuitChosen -= OnConfirm;
+            foreach (MenuList l in _lists)
+            {
+                if (l == null) continue;
+                l.Moved -= OnMoved;
+                l.Confirmed -= OnConfirmed;
+                l.Opened -= OnOpened;
+                l.Closed -= OnClosed;
+            }
             AudioService.MusicDuck = 1f;
         }
 
         private void Start()
         {
             _isTitle = FindFirstObjectByType<TitleScreen>() != null;
-            _pause = FindFirstObjectByType<PauseMenu>(FindObjectsInactive.Include);
-            if (_pause != null)
+            _lists = FindObjectsByType<MenuList>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            foreach (MenuList l in _lists)
             {
-                _pause.RestartChosen += OnConfirm;
-                _pause.QuitChosen += OnConfirm;
+                l.Moved += OnMoved;
+                l.Confirmed += OnConfirmed;
+                l.Opened += OnOpened;
+                l.Closed += OnClosed;
             }
         }
 
         private void OnGoal(LevelGoal goal) => AudioService.Play(SoundId.GoalReached);
-        private void OnConfirm() => AudioService.Play(SoundId.UiConfirm);
+        private static void OnMoved() => AudioService.Play(SoundId.UiSelect);
+
+        private void OnConfirmed()
+        {
+            _confirmFrame = Time.frameCount;
+            AudioService.Play(SoundId.UiConfirm);
+        }
+
+        private static void OnOpened()
+        {
+            AudioService.Play(SoundId.UiOpen);
+            AudioService.MusicDuck = 0.4f;
+        }
+
+        private void OnClosed()
+        {
+            if (_confirmFrame != Time.frameCount) AudioService.Play(SoundId.UiClose); // a confirm already made its sound
+            AudioService.MusicDuck = 1f;
+        }
 
         private void Update()
         {
-            if (_pause != null)
-            {
-                bool open = _pause.IsOpen;
-                if (open != _pauseWasOpen)
-                {
-                    _pauseWasOpen = open;
-                    AudioService.Play(open ? SoundId.UiOpen : SoundId.UiClose);
-                    AudioService.MusicDuck = open ? 0.4f : 1f;
-                }
-                else if (open && (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.UpArrow) ||
-                                  Input.GetKeyDown(KeyCode.S) || Input.GetKeyDown(KeyCode.W)))
-                    AudioService.Play(SoundId.UiSelect);
-            }
-
             if (_isTitle && !_titleStarted &&
                 (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Space)))
             {

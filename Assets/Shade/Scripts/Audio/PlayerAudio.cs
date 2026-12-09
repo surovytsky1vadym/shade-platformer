@@ -1,3 +1,4 @@
+using Shade.Enemies;
 using Shade.Player;
 using UnityEngine;
 
@@ -6,11 +7,12 @@ namespace Shade.Audio
     /// <summary>
     /// Player sounds, driven only by PlayerController events and read-only state (same pattern as the VFX layer):
     /// footsteps by distance run, jumps, dash, landing by impact, wall-slide scrape, katana swing on the
-    /// animation event, hurt and death.
+    /// animation event, hurt (a lost heart), death, and the katana's results (kill, armor block).
     /// </summary>
     public class PlayerAudio : MonoBehaviour
     {
         public PlayerController player;
+        public PlayerCombat combat;
         [Tooltip("Distance run between two footsteps, in world units.")] public float strideLength = 1.5f;
         public float minStepSpeed = 1.5f;
         [Tooltip("Landing impact (downward speed) below this is silent.")] public float minLandSpeed = 3f;
@@ -24,6 +26,7 @@ namespace Shade.Audio
         private void Awake()
         {
             if (player == null) player = GetComponent<PlayerController>();
+            if (combat == null) combat = GetComponent<PlayerCombat>();
             var slideGo = new GameObject("WallSlideAudio");
             slideGo.transform.SetParent(transform, false);
             _slide = slideGo.AddComponent<AudioLoop>();
@@ -42,6 +45,9 @@ namespace Shade.Audio
             player.Hurt += OnHurt;
             player.Died += OnDied;
             player.ActionPerformed += OnAction;
+            if (combat == null) return;
+            combat.EnemyKilled += OnEnemyKilled;
+            combat.SlashBlocked += OnSlashBlocked;
         }
 
         private void OnDisable()
@@ -54,6 +60,11 @@ namespace Shade.Audio
             player.Hurt -= OnHurt;
             player.Died -= OnDied;
             player.ActionPerformed -= OnAction;
+            if (combat != null)
+            {
+                combat.EnemyKilled -= OnEnemyKilled;
+                combat.SlashBlocked -= OnSlashBlocked;
+            }
             _sliding = false;
         }
 
@@ -77,7 +88,16 @@ namespace Shade.Audio
         }
 
         private void OnDashed() => AudioService.Play(SoundId.Dash);
-        private void OnHurt() => AudioService.Play(SoundId.PlayerHurt);
+
+        // Hurt is raised only when hearts remain; the last heart goes through Died.
+        private void OnHurt()
+        {
+            AudioService.Play(SoundId.PlayerHurt);
+            AudioService.Play(SoundId.HeartLost);
+        }
+
+        private static void OnEnemyKilled(BaseEnemy enemy) => AudioService.Play(SoundId.EnemyKill, enemy.transform.position);
+        private static void OnSlashBlocked(BaseEnemy enemy) => AudioService.Play(SoundId.Block, enemy.transform.position);
 
         private void OnDied()
         {

@@ -54,6 +54,49 @@ namespace Shade.Tests
         }
 
         [UnityTest]
+        public IEnumerator Death_ShowsScreen_RetryRespawnsWithFullHearts_CountsOnce()
+        {
+            if (LevelCatalog.IndexOf("Level1") < 0) Assert.Ignore("Scenes are not in Build Settings: run Shade > Build Everything first.");
+
+            GameSession.Instance.ResetRun();
+            yield return SceneManager.LoadSceneAsync("Level1");
+            yield return Seconds(0.5f);
+
+            var flow = Object.FindFirstObjectByType<LevelFlow>();
+            RespawnSystem respawn = RespawnSystem.Instance;
+            PlayerController player = PlayerController.Active;
+            Assert.That(respawn.deathScreenEnabled, "real scenes ask for the death screen");
+
+            Vector2 checkpoint = respawn.RespawnPoint;
+            var goal = Object.FindFirstObjectByType<LevelGoal>();
+            player.Teleport(goal.transform.position + Vector3.up * 3f + Vector3.left * 6f);
+            player.InputEnabled = false;
+            yield return Seconds(0.3f);
+            player.Health.TakeDamage(1, Vector2.zero);
+            player.Die();
+            yield return Seconds(player.Config.deathDuration + 0.5f);
+
+            Assert.That(flow.IsDeathScreenOpen, "death screen shown after the death animation");
+            Assert.That(respawn.AwaitingConfirmation);
+            Assert.That(player.IsDead, "player stays dead until a choice is made");
+            Assert.That(GameSession.Instance.Deaths, Is.EqualTo(0), "not counted before the retry");
+            flow.Pause();
+            Assert.That(flow.IsPaused, Is.False, "pause cannot open over the death screen");
+            Assert.That(Time.timeScale, Is.EqualTo(1f));
+
+            flow.Retry();
+            Assert.That(flow.IsDeathScreenOpen, Is.False);
+            Assert.That(player.IsDead, Is.False);
+            Assert.That(player.Health.Current, Is.EqualTo(player.Health.Max), "full hearts");
+            Assert.That(Vector2.Distance(player.transform.position, checkpoint), Is.LessThan(0.5f), "back at the checkpoint");
+            Assert.That(GameSession.Instance.Deaths, Is.EqualTo(1));
+            Assert.That(respawn.Deaths, Is.EqualTo(1));
+
+            flow.Retry(); // a second confirm does nothing
+            Assert.That(GameSession.Instance.Deaths, Is.EqualTo(1));
+        }
+
+        [UnityTest]
         public IEnumerator TitleScene_Loads()
         {
             if (LevelCatalog.IndexOf(LevelCatalog.TitleScene) < 0) Assert.Ignore("Title scene is not in Build Settings.");

@@ -93,6 +93,7 @@ namespace Shade.EditorTools
             var respawn = new GameObject("RespawnSystem").AddComponent<RespawnSystem>();
             respawn.transform.position = spawn;
             respawn.killY = -4f;
+            respawn.deathScreenEnabled = true;
 
             new GameObject("MovementDebugOverlay").AddComponent<MovementDebugOverlay>();
 
@@ -333,7 +334,7 @@ namespace Shade.EditorTools
                     case "sign":
                     {
                         GameObject s = Spawn("Sign", new Vector3(F(args[0]) + 0.5f, F(args[1])), parent);
-                        s.GetComponentInChildren<TextMesh>().text = Wrap(rest, 26);
+                        s.GetComponentInChildren<TextMesh>().text = Wrap(rest, 34);
                         break;
                     }
                     case "platform":
@@ -369,8 +370,11 @@ namespace Shade.EditorTools
 
         public static float F(string s) => float.Parse(s, CultureInfo.InvariantCulture);
 
+        /// <summary>Sign text: '|' forces a line break (phrase boundaries); longer lines are word-wrapped at <paramref name="width"/>.</summary>
         private static string Wrap(string text, int width)
         {
+            if (text.Contains("|"))
+                return string.Join("\n", text.Split('|').Select(part => Wrap(part.Trim(), width)));
             var words = text.Split(' ');
             var lines = new List<string>();
             string current = "";
