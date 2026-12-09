@@ -1,0 +1,60 @@
+using System.Collections;
+using System.IO;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace Shade.Core
+{
+    /// <summary>
+    /// Build verification: run the player with <c>-shade-smoketest &lt;dir&gt;</c> and it opens every scene,
+    /// lets it run for a moment, saves a screenshot and a log of errors/exceptions, then quits.
+    /// Does nothing in normal play.
+    /// </summary>
+    public class BuildSmokeTest : MonoBehaviour
+    {
+        private string _dir;
+        private int _errors;
+        private StreamWriter _log;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void Init()
+        {
+            string[] args = System.Environment.GetCommandLineArgs();
+            int i = System.Array.IndexOf(args, "-shade-smoketest");
+            if (i < 0 || i + 1 >= args.Length) return;
+            var go = new GameObject("BuildSmokeTest");
+            DontDestroyOnLoad(go);
+            go.AddComponent<BuildSmokeTest>()._dir = args[i + 1];
+        }
+
+        private IEnumerator Start()
+        {
+            Directory.CreateDirectory(_dir);
+            _log = new StreamWriter(Path.Combine(_dir, "smoketest.log"));
+            Application.logMessageReceived += OnLog;
+
+            for (int s = 0; s < SceneManager.sceneCountInBuildSettings; s++)
+            {
+                SceneManager.LoadScene(s);
+                yield return new WaitForSecondsRealtime(3f);
+                string name = SceneManager.GetActiveScene().name;
+                ScreenCapture.CaptureScreenshot(Path.Combine(_dir, $"{s}_{name}.png"));
+                yield return new WaitForSecondsRealtime(0.5f);
+                _log.WriteLine($"scene {s} {name} ok");
+            }
+
+            _log.WriteLine($"errors {_errors}");
+            _log.Close();
+            Application.Quit();
+        }
+
+        private void OnLog(string message, string stack, LogType type)
+        {
+            if (type == LogType.Error || type == LogType.Exception || type == LogType.Assert)
+            {
+                _errors++;
+                _log.WriteLine($"{type}: {message}\n{stack}");
+            }
+        }
+    }
+}
