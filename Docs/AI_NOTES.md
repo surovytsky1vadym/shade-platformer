@@ -33,7 +33,7 @@
 
 **Організація:**
 
-- Головна сесія Claude Code (Opus) спланувала архітектуру розширень і розбила задачу на три незалежні частини.
+- Головна сесія Claude Code (Opus) розбила задачу на три незалежні частини за архітектурними рішеннями автора (`Docs/DECISIONS.md`).
 - Кожну частину виконував окремий агент Claude (Sonnet) у власному `git worktree` і власній гілці:
   1. `feature/animation-states` — Animator, Hurt/Death/Attack, Animation Event;
   2. `feature/feedback-vfx` — VFX і анімація оточення;
