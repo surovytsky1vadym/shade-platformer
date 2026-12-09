@@ -345,7 +345,8 @@ namespace Shade.EditorTools
         private static void AttachToPrefab(string prefabName, GameObject root)
         {
             if (System.Array.IndexOf(Characters, prefabName) < 0) return;
-            Transform visual = root.transform.Find("Visual");
+            // Visual may be nested (e.g. Player > Squash > Visual), so search the whole hierarchy.
+            Transform visual = System.Array.Find(root.GetComponentsInChildren<Transform>(true), t => t.name == "Visual");
             if (visual == null) { Debug.LogWarning($"[Shade] {prefabName}: no Visual child, animation not attached."); return; }
 
             string path = $"{AnimDir}{prefabName}/{prefabName}.controller";

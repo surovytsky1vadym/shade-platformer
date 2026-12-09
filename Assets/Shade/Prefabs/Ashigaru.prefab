@@ -10,6 +10,8 @@ GameObject:
   m_Component:
   - component: {fileID: 669192708531421185}
   - component: {fileID: 6170735213668416750}
+  - component: {fileID: 573492984309810758}
+  - component: {fileID: 3055044189280072293}
   m_Layer: 0
   m_Name: Visual
   m_TagString: Untagged
@@ -91,6 +93,40 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!95 &573492984309810758
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4828710775024616708}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: b39f14c82d9a7444b91813ef043035f4, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &3055044189280072293
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4828710775024616708}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e6eb36155837474681f37e28f633c7d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Shade.Runtime::Shade.Animation.AnimationEventRelay
 --- !u!1 &5371537914298317034
 GameObject:
   m_ObjectHideFlags: 0
@@ -104,6 +140,7 @@ GameObject:
   - component: {fileID: 2082306869881862260}
   - component: {fileID: 4459866816501788460}
   - component: {fileID: 1092223686963984481}
+  - component: {fileID: 6866840628573460848}
   m_Layer: 8
   m_Name: Ashigaru
   m_TagString: Untagged
@@ -214,6 +251,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Shade.Runtime::Shade.Enemies.PatrolEnemy
   config: {fileID: 11400000, guid: b83e931b16c88407dba99a7adf5d4bbe, type: 2}
   drawGizmos: 1
+  hitsToKill: 2
 --- !u!114 &1092223686963984481
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -228,3 +266,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: Shade.Runtime::Shade.Enemies.EnemyVisual
   enemy: {fileID: 4459866816501788460}
   visual: {fileID: 669192708531421185}
+--- !u!114 &6866840628573460848
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5371537914298317034}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ad1e9a812896412c8a23637558f296a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Shade.Runtime::Shade.Animation.EnemyAnimationDriver
+  animator: {fileID: 573492984309810758}

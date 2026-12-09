@@ -10,6 +10,8 @@ GameObject:
   m_Component:
   - component: {fileID: 8109085888153365194}
   - component: {fileID: 4111229681646409593}
+  - component: {fileID: 8238976482680160915}
+  - component: {fileID: 2517424796354357733}
   m_Layer: 0
   m_Name: Visual
   m_TagString: Untagged
@@ -91,6 +93,40 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!95 &8238976482680160915
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3758441408410715401}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 5db9080d8ead04ca5a2cbcb9820e1d28, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &2517424796354357733
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3758441408410715401}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e6eb36155837474681f37e28f633c7d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Shade.Runtime::Shade.Animation.AnimationEventRelay
 --- !u!1 &6854835813897935671
 GameObject:
   m_ObjectHideFlags: 0
@@ -104,6 +140,7 @@ GameObject:
   - component: {fileID: 6052826726066017807}
   - component: {fileID: 7847867531138227679}
   - component: {fileID: 1185633651112746025}
+  - component: {fileID: 3026796706023414194}
   m_Layer: 8
   m_Name: Boar
   m_TagString: Untagged
@@ -214,6 +251,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Shade.Runtime::Shade.Enemies.ChargerEnemy
   config: {fileID: 11400000, guid: 2fa48af5d6ce44d52a18910e2c18fda3, type: 2}
   drawGizmos: 1
+  hitsToKill: 2
 --- !u!114 &1185633651112746025
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -228,3 +266,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: Shade.Runtime::Shade.Enemies.EnemyVisual
   enemy: {fileID: 7847867531138227679}
   visual: {fileID: 8109085888153365194}
+--- !u!114 &3026796706023414194
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6854835813897935671}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ad1e9a812896412c8a23637558f296a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Shade.Runtime::Shade.Animation.EnemyAnimationDriver
+  animator: {fileID: 8238976482680160915}

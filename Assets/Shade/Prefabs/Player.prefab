@@ -15,7 +15,10 @@ GameObject:
   - component: {fileID: 5054307286747657238}
   - component: {fileID: 1300118744516400058}
   - component: {fileID: 9111108112223785170}
+  - component: {fileID: 7540658270405983434}
   - component: {fileID: 7967101617398562078}
+  - component: {fileID: 4055941019417665644}
+  - component: {fileID: 7662198995840722504}
   m_Layer: 7
   m_Name: Player
   m_TagString: Player
@@ -156,7 +159,21 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 299f2559fdab8439092d8e79a4ae2411, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Shade.Runtime::Shade.Player.PlayerBumpReaction
+  m_EditorClassIdentifier: Shade.Runtime::Shade.Player.PlayerReactions
+  hurtKey: 104
+  deathKey: 110
+--- !u!114 &7540658270405983434
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3662891275375717951}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9c8e71e53f499435ca6834b91f110099, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Shade.Runtime::Shade.Player.PlayerCombat
 --- !u!114 &7967101617398562078
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -171,6 +188,33 @@ MonoBehaviour:
   m_EditorClassIdentifier: Shade.Runtime::Shade.Player.PlayerVisual
   player: {fileID: 5054307286747657238}
   visual: {fileID: 3185186669181293875}
+--- !u!114 &4055941019417665644
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3662891275375717951}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f8e6537ae8abf4d8aa67c7a2a64b962f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Shade.Runtime::Shade.Animation.PlayerAnimationDriver
+  animator: {fileID: 8469865520327057165}
+--- !u!114 &7662198995840722504
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3662891275375717951}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9db0865e1c8434ae6bbe5b2f1f1e8186, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Shade.Runtime::Shade.Enemies.EnemyDebugKeys
+  hurtKey: 117
+  killKey: 105
 --- !u!1 &6141014916811284274
 GameObject:
   m_ObjectHideFlags: 0
@@ -181,6 +225,8 @@ GameObject:
   m_Component:
   - component: {fileID: 3185186669181293875}
   - component: {fileID: 5250702607650973909}
+  - component: {fileID: 8469865520327057165}
+  - component: {fileID: 339002099426694373}
   m_Layer: 0
   m_Name: Visual
   m_TagString: Untagged
@@ -262,3 +308,37 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!95 &8469865520327057165
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6141014916811284274}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 90fa75896bc8948c1bfbef3d5683853a, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &339002099426694373
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6141014916811284274}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e6eb36155837474681f37e28f633c7d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Shade.Runtime::Shade.Animation.AnimationEventRelay
