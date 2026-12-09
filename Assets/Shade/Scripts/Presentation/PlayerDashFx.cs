@@ -116,7 +116,12 @@ namespace Shade.Presentation
             SpriteRenderer sr = _images[i];
             Transform t = sr.transform;
             t.SetPositionAndRotation(source.transform.position, source.transform.rotation);
-            t.localScale = source.transform.lossyScale;
+            // Copy the scale without the squash & stretch parent: a squashed point-filtered sprite drops pixel rows.
+            Vector3 scale = source.transform.lossyScale;
+            Transform squash = source.transform.parent;
+            if (squash != null && squash != player.transform)
+                scale = new Vector3(scale.x / squash.localScale.x, scale.y / squash.localScale.y, scale.z);
+            t.localScale = scale;
             sr.sprite = source.sprite;
             sr.flipX = source.flipX;
             sr.flipY = source.flipY;
