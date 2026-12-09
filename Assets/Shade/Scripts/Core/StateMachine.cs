@@ -15,17 +15,18 @@ namespace Shade.Core
         /// <summary>Seconds since this state was entered.</summary>
         public float TimeInState { get; internal set; }
 
-        /// <summary>Name shown in debug overlays and sent to the animation layer.</summary>
-        public virtual string Name
+        /// <summary>Name shown in debug overlays and sent to the animation layer (cached: read every frame by the animation drivers).</summary>
+        public virtual string Name => _name ??= DefaultName();
+
+        private string _name;
+
+        private string DefaultName()
         {
-            get
-            {
-                string n = GetType().Name;
-                if (n.EndsWith("State")) n = n.Substring(0, n.Length - 5);
-                if (n.StartsWith("Player")) n = n.Substring(6);
-                else if (n.StartsWith("Enemy")) n = n.Substring(5);
-                return n;
-            }
+            string n = GetType().Name;
+            if (n.EndsWith("State")) n = n.Substring(0, n.Length - 5);
+            if (n.StartsWith("Player")) n = n.Substring(6);
+            else if (n.StartsWith("Enemy")) n = n.Substring(5);
+            return n;
         }
 
         public virtual void Enter() { }

@@ -33,9 +33,9 @@ namespace Shade.EditorTools
         {
             AssetDatabase.Refresh();
             BuildPlayer();
-            BuildEnemy<PatrolEnemy>("Ashigaru", "EnemyConfig_Ashigaru", c => { c.patrolSpeed = 2.0f; },
+            BuildEnemy<PatrolEnemy>("Ashigaru", "EnemyConfig_Ashigaru", c => { c.patrolSpeed = 2.0f; c.frontArmored = true; },
                 col: Box(new Vector2(0.7f, 1.3f), new Vector2(0f, 0.66f)));
-            BuildEnemy<ChargerEnemy>("Boar", "EnemyConfig_Boar", c => { c.patrolSpeed = 2.4f; c.detectRange = 8f; c.detectHeight = 1.4f; },
+            BuildEnemy<ChargerEnemy>("Boar", "EnemyConfig_Boar", c => { c.patrolSpeed = 2.4f; c.detectRange = 8f; c.detectHeight = 1.4f; c.frontArmored = true; },
                 col: Box(new Vector2(1.3f, 0.75f), new Vector2(0f, 0.42f)));
             BuildEnemy<JumperEnemy>("Toad", "EnemyConfig_Toad", c => { c.patrolSpeed = 1.6f; c.detectRange = 6f; c.detectHeight = 1.2f; },
                 col: Box(new Vector2(0.9f, 0.6f), new Vector2(0f, 0.34f)));
@@ -142,6 +142,7 @@ namespace Shade.EditorTools
             go.AddComponent<PlayerContactSensor>();
             go.AddComponent<PlayerReactions>();
             go.AddComponent<PlayerCombat>();
+            go.AddComponent<Shade.Presentation.CombatFx>();
 
             SpriteRenderer sr = AddVisual(go, Sprite("Characters/Player/idle_0"), 10);
             var visual = go.AddComponent<PlayerVisual>();
@@ -160,6 +161,7 @@ namespace Shade.EditorTools
             var go = new GameObject(name) { layer = LayerMask.NameToLayer(Layers.Enemy) };
             var rb = go.AddComponent<Rigidbody2D>();
             rb.freezeRotation = true;
+            rb.interpolation = RigidbodyInterpolation2D.Interpolate;
             col(go);
             go.GetComponent<Collider2D>().sharedMaterial = NoFriction();
             var enemy = go.AddComponent<T>();

@@ -3,6 +3,7 @@ using UnityEngine;
 namespace Shade.Level
 {
     /// <summary>Background layer that follows the camera at a fraction of its movement.</summary>
+    [DefaultExecutionOrder(200)] // after CameraFollow (100): otherwise the background lags the camera by one frame and jitters
     public class ParallaxLayer : MonoBehaviour
     {
         [Tooltip("0 = fixed in the world, 1 = moves with the camera (infinitely far).")]

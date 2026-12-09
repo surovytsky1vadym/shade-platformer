@@ -34,3 +34,6 @@ MonoBehaviour:
   swoopCooldown: 1.6
   leashRange: 6
   bumpsPlayer: 1
+  maxHealth: 1
+  frontArmored: 1
+  contactDamage: 1

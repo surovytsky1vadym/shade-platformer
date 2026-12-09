@@ -68,6 +68,7 @@ namespace Shade.Player
         public override void Exit()
         {
             Owner.SetGravityEnabled(true);
+            Owner.Health.ResetFull(); // respawn: full hearts
             Owner.InvulnerableUntil = Time.time + Config.invulnerabilityTime;
         }
     }
@@ -112,6 +113,13 @@ namespace Shade.Player
                 _airborne = true;
                 Owner.ApplyHorizontal(Config.airAcceleration, Config.airDeceleration, Config.airTurnAcceleration, dt, Owner.AirControlFactor);
                 Owner.ApplyJumpGravity();
+            }
+
+            // After the slash itself has happened a dash may cancel the recovery.
+            if (ActionFired && Owner.DashRequested)
+            {
+                Owner.ChangeState(Owner.DashState);
+                return;
             }
 
             if (TimeInState >= Config.attackDuration)

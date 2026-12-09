@@ -11,8 +11,10 @@ namespace Shade.Player
     /// Player movement core. Owns the Rigidbody2D, environment sensor and the state machine,
     /// and exposes a small movement API (horizontal acceleration, gravity, jumps) that states use.
     /// Gameplay only — animation and VFX listen to the public events and never drive movement.
+    /// Hit points live in the separate <see cref="Core.Health"/> component: this controller only subscribes to
+    /// its events and picks the Hurt or Death state.
     /// </summary>
-    [RequireComponent(typeof(Rigidbody2D), typeof(CapsuleCollider2D))]
+    [RequireComponent(typeof(Rigidbody2D), typeof(CapsuleCollider2D), typeof(Health))]
     public class PlayerController : MonoBehaviour
     {
         [SerializeField] private PlayerMovementConfig config;
@@ -27,6 +29,8 @@ namespace Shade.Player
         public BodySensor Sensor { get; private set; }
         public PlayerInputSource Input { get; private set; }
         public StateMachine<PlayerController> Machine { get; private set; }
+        /// <summary>Hearts. The maximum comes from <see cref="PlayerMovementConfig.maxHearts"/>.</summary>
+        public Health Health { get; private set; }
 
         public PlayerGroundedState GroundedState { get; private set; }
         public PlayerAirState AirState { get; private set; }
@@ -78,6 +82,10 @@ namespace Shade.Player
         {
             Body = GetComponent<Rigidbody2D>();
             Input = GetComponent<PlayerInputSource>();
+            Health = GetComponent<Health>();
+            Health.Init(config.maxHearts);
+            Health.Damaged += OnDamaged;
+            Health.Died += OnHealthDied;
             if (solidMask == 0) solidMask = Layers.SolidMask;
             Sensor = new BodySensor(GetComponent<CapsuleCollider2D>(), solidMask);
 
@@ -102,6 +110,23 @@ namespace Shade.Player
 
         /// <summary>Adds a custom state type (e.g. from an extension component). States are plain classes.</summary>
         public void ChangeState(State<PlayerController> state) => Machine.ChangeState(state);
+
+        private void OnDestroy()
+        {
+            if (Health == null) return;
+            Health.Damaged -= OnDamaged;
+            Health.Died -= OnHealthDied;
+        }
+
+        // A hit that left hearts → Hurt state; the hit that took the last heart → Death state (via Died).
+        private void OnDamaged(int amount, Vector2 from)
+        {
+            if (Health.IsDead) return;
+            HurtState.Source = from;
+            Machine.ChangeState(HurtState);
+        }
+
+        private void OnHealthDied(Vector2 from) => Machine.ChangeState(DeathState);
 
         private void OnEnable() => Active = this;
 
@@ -259,20 +284,30 @@ namespace Shade.Player
             ChangeState(AirState);
         }
 
-        /// <summary>Enemy hit: knockback away from the point and a short stun. False if ignored (invulnerable or dead).</summary>
-        public bool TryHurt(Vector2 from)
+        /// <summary>
+        /// Enemy hit: removes hearts; the Hurt state (knockback + stun + invulnerability) follows through the Health event.
+        /// False if ignored (invulnerable or dead).
+        /// </summary>
+        public bool TryHurt(Vector2 from, int damage = 1)
         {
             if (IsDead || IsInvulnerable) return false;
-            HurtState.Source = from;
-            Machine.ChangeState(HurtState);
-            return true;
+            return Health.TakeDamage(damage, from);
         }
 
-        /// <summary>Hazard or debug kill: enters the death state; the respawn happens when it finishes.</summary>
+        /// <summary>Hazard, pit or debug kill: empties the hearts at once; the respawn happens when the death state finishes.</summary>
         public void Die()
         {
             if (IsDead) return;
-            Machine.ChangeState(DeathState);
+            Health.Kill(transform.position);
+        }
+
+        /// <summary>Short horizontal push (a blocked slash) with a brief loss of air control. Does not change state.</summary>
+        public void PushBack(int dir)
+        {
+            Vector2 v = Body.linearVelocity;
+            v.x = (dir >= 0 ? 1 : -1) * config.blockPushback;
+            Body.linearVelocity = v;
+            LockControl(config.blockControlLock);
         }
 
         internal void NotifyHurt() => Hurt?.Invoke();
@@ -294,6 +329,7 @@ namespace Shade.Player
             _lastFallSpeed = 0f;
             ControlLockUntil = float.NegativeInfinity;
             Body.gravityScale = config.GravityScale;
+            Health.ResetFull();
             ChangeState(AirState);
         }
 

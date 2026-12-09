@@ -44,7 +44,14 @@ namespace Shade.Enemies
         [Tooltip("Flyer only swoops if the target is inside its leash range of the home route.")]
         public float leashRange = 6f;
 
+        [Header("Health / combat")]
+        [Min(1)] public int maxHealth = 1;
+        [Tooltip("Slash from the front is blocked (clang); only a hit from behind kills. Ashigaru (shield), Boar (armored head).")]
+        public bool frontArmored;
+
         [Header("Contact")]
         public bool bumpsPlayer = true;
+        [Tooltip("Hearts removed from the player on contact.")]
+        [Min(1)] public int contactDamage = 1;
     }
 }
