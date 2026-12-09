@@ -11,9 +11,9 @@ namespace Shade.Presentation
     {
         public PlayerController player;
         public Transform squash;
-        [Tooltip("Scale right after a jump (x, y).")] public Vector2 jumpStretch = new Vector2(0.78f, 1.28f);
-        [Tooltip("Scale on a hard landing (x, y); softer landings interpolate towards 1.")] public Vector2 landSquash = new Vector2(1.38f, 0.62f);
-        [Tooltip("Scale held during a dash.")] public Vector2 dashStretch = new Vector2(1.35f, 0.78f);
+        [Tooltip("Scale right after a jump (x, y).")] public Vector2 jumpStretch = new Vector2(0.92f, 1.1f);
+        [Tooltip("Scale on a hard landing (x, y); softer landings interpolate towards 1.")] public Vector2 landSquash = new Vector2(1.12f, 0.9f);
+        [Tooltip("Scale held during a dash.")] public Vector2 dashStretch = new Vector2(1.08f, 0.94f);
         public float landSpeedForFullSquash = 20f;
         public float minLandSpeed = 4f;
         public float recoverTime = 0.09f;

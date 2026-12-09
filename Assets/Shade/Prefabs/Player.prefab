@@ -14904,9 +14904,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Shade.Runtime::Shade.Presentation.PlayerSquash
   player: {fileID: 5054307286747657238}
   squash: {fileID: 3381001099297494762}
-  jumpStretch: {x: 0.78, y: 1.28}
-  landSquash: {x: 1.38, y: 0.62}
-  dashStretch: {x: 1.35, y: 0.78}
+  jumpStretch: {x: 0.92, y: 1.1}
+  landSquash: {x: 1.12, y: 0.9}
+  dashStretch: {x: 1.08, y: 0.94}
   landSpeedForFullSquash: 20
   minLandSpeed: 4
   recoverTime: 0.09
