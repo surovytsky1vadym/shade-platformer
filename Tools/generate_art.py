@@ -684,10 +684,11 @@ def gen_ui():
         t = x / (w - 1)
         thick = 3.0 + 8.0 * math.sin(math.pi * min(1.0, t * 1.15)) ** 0.7
         if t > 0.72:
-            thick *= ((1.0 - t) / 0.28) ** 0.9  # smooth taper to a point
+            thick *= ((1.0 - t) / 0.28) ** 1.3  # smooth taper to a point
         if x >= w - 3:
             continue  # leave the very end empty so the tip never ends in a stray pixel
-        thick = max(1.5, thick)
+        if thick < 1.4:
+            continue  # the stroke simply ends where it has thinned out
         cy = 6.5 + math.sin(t * 5.0) * 0.8 - t * 1.2
         for y in range(h):
             d = y - cy
