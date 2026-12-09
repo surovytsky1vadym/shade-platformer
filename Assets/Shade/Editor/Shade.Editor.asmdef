@@ -1,0 +1,13 @@
+{
+    "name": "Shade.Editor",
+    "rootNamespace": "Shade.EditorTools",
+    "references": [
+        "Shade.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "autoReferenced": true
+}

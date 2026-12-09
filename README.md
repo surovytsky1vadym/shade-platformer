@@ -1,0 +1,98 @@
+# Shade
+
+2D-платформер про ніндзя-тінь, який пробирається нічним лісом під повним місяцем.
+Проєкт курсу Unity Product Lab (KSE). Unity **6000.3.28f1**, Built-in Render Pipeline, Physics 2D.
+
+**Референси:** Ninja Arashi (тіньова стилістика, пастки, ворог-самурай), Celeste (coyote time, jump buffer, wall jump, dash), N++ (точність руху, миттєвий рестарт), LIMBO (силуетна графіка).
+Нічого не скопійовано буквально: персонаж, вороги, графіка й рівні власні.
+
+## Керування
+
+| Дія | Клавіші |
+|---|---|
+| Біг | A / D або ← / → |
+| Стрибок (утримуй — вище) | Space / W / ↑ / K |
+| Подвійний стрибок | стрибок у повітрі |
+| Ривок (dash) | Shift / L |
+| Стрибок від стіни | притиснись до стіни в повітрі → стрибок |
+| Debug-оверлей руху | F1 |
+
+## Як запустити
+
+1. Відкрити папку проєкту в Unity Hub (6000.3.28f1).
+2. Відкрити `Assets/Shade/Scenes/Level1.unity` → Play.
+
+Усі сцени й префаби відтворювані з коду:
+
+- `Shade ▸ Build Everything` — шари, префаби, рівні та Build Settings.
+- з терміналу: `Tools/unity.sh BuildEverything`, `Tools/unity.sh BuildMac` (білд у `Builds/macOS/Shade.app`).
+- тести руху: `Tools/run_tests.sh` (PlayMode, headless).
+
+## Архітектура руху
+
+```
+PlayerController (MonoBehaviour)              BaseEnemy (abstract MonoBehaviour)
+ ├─ PlayerMovementConfig (ScriptableObject)    ├─ EnemyConfig (ScriptableObject)
+ ├─ PlayerInputSource ← KeyboardInputSource    ├─ BodySensor (ground / walls / ceiling)
+ ├─ BodySensor                                 ├─ home platform bounds (скан при старті)
+ └─ StateMachine<PlayerController>             └─ StateMachine<BaseEnemy>
+     ├─ Grounded (Idle/Run)                         ├─ EnemyPatrolState  (+ Reaction hook)
+     ├─ Air (Jump/Fall, double jump)                ├─ EnemyChargeState  windup → charge → recover
+     ├─ Dash                                        ├─ EnemyJumpToPlayerState windup → air → land
+     └─ WallSlide (→ wall jump)                     ├─ EnemyFlyRouteState
+                                                    └─ EnemySwoopState   windup → dive → return
+```
+
+- **`State<T>` / `StateMachine<T>`** (`Scripts/Core`) — спільні для гравця й ворогів. Життєвий цикл стану: `Enter → Tick / FixedTick → Exit`. Переходи вирішує сам стан через `ChangeState`.
+- **`PlayerController`** містить тільки рух. Він дає станам API: `ApplyHorizontal`, `ApplyJumpGravity`, `Jump(kind)`, `Knockback`, `Teleport`, а також події `Jumped / Landed / Dashed / StateChanged`. Анімації та ефекти підписуються на ці події й ніколи не керують рухом.
+- **`PlayerMovementConfig`**: дизайнер задає висоту стрибка й час до вершини, а гравітація та швидкість відриву обчислюються з них. Тому траєкторія стрибка лишається узгодженою за будь-якого тюнінгу.
+- **Ввід** — абстрактний `PlayerInputSource`. Натискання зберігаються як мітки часу, тому стан у `FixedUpdate` не пропустить жодного натискання й підтримує jump buffer. У тестах ввід замінено на `ScriptedInput`.
+- **Вороги** — це комбінація поведінок. Новий тип ворога — це новий клас-нащадок `BaseEnemy` із перевизначеним `CreateStates()`. Ядро редагувати не треба.
+- **Безпека позицій ворогів:** при старті `BaseEnemy` сканує свою платформу (`HomeMinX..HomeMaxX`) і всі наземні рухи затискає в ці межі. Навіть стрибок до гравця приземляється тільки в межах своєї платформи.
+
+### Як додати механіку гравця
+
+```csharp
+public class PlayerGlideState : PlayerState
+{
+    public PlayerGlideState(PlayerController p) : base(p) { }
+    public override void FixedTick(float dt) { /* ... */ }
+}
+// у своєму компоненті: player.ChangeState(new PlayerGlideState(player));
+```
+
+### Як додати ворога
+
+```csharp
+public class SentryEnemy : BaseEnemy
+{
+    protected override void CreateStates()
+    {
+        var charge = new EnemyChargeState(this);
+        DefaultState = new EnemyPatrolState(this) { Reaction = () => CanSeeTarget(5f, 1f) ? charge : null };
+    }
+}
+```
+
+## Game feel: цільові значення (перевіряються тестами)
+
+| Параметр | Значення |
+|---|---|
+| Макс. швидкість бігу | 8.5 од/с, 90% швидкості за ~0.10 с, гальмівний шлях ~0.26 од |
+| Повний стрибок | 3.3 од за 0.38 с, падіння ×1.65 гравітації, зависання біля вершини |
+| Короткий стрибок (відпустити рано) | ~1.6 од |
+| Подвійний стрибок | +2.4 од (разом ~5.3 од) |
+| Coyote time / jump buffer | 0.10 с / 0.12 с |
+| Dash | 23 од/с × 0.15 с ≈ 3.8 од, без гравітації, 1 раз у повітрі |
+| Wall slide / wall jump | 3.2 од/с; відскок (10.5, 15.5), повернення контролю за 0.16 с |
+
+## Рівні
+
+Рівні описані текстом у `Assets/Shade/Levels/*.txt` (генеруються з `Tools/build_levels.py`) і збираються в сцени через `LevelBuilder`.
+
+- **Level 1 — Control:** біг і стрибок → яма → стіна, яку бере лише подвійний стрибок → широкий проліт → шахта для стрибків від стін → коридор із низькою стелею, де ями долаються тільки ривком → арена з чотирма поведінками ворогів → ворота-торії.
+
+## Документація
+
+- `Docs/AI_NOTES.md` — як використовувався AI і що перевірялось.
+- `Docs/CHANGELOG.md` — зміст кожного релізу.

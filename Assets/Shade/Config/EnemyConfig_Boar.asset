@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f3321f09a36274b40a7283f6f541bf87, type: 3}
+  m_Name: EnemyConfig_Boar
+  m_EditorClassIdentifier: Shade.Runtime::Shade.Enemies.EnemyConfig
+  patrolSpeed: 2.4
+  acceleration: 25
+  turnPause: 0.45
+  detectRange: 8
+  detectHeight: 1.4
+  requireLineOfSight: 1
+  chargeWindup: 0.45
+  chargeSpeed: 9
+  chargeMaxDuration: 1.4
+  chargeRecover: 0.8
+  jumpWindup: 0.35
+  jumpAirTime: 0.62
+  jumpMaxDistance: 5
+  jumpCooldown: 1.1
+  flySpeed: 3
+  bobAmplitude: 0.35
+  bobFrequency: 1.6
+  swoopSpeed: 8.5
+  swoopWindup: 0.4
+  swoopCooldown: 1.6
+  leashRange: 6
+  bumpsPlayer: 1

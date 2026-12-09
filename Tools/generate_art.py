@@ -1,0 +1,763 @@
+#!/usr/bin/env python3
+"""
+Procedural pixel-art generator for Shade.
+
+Draws every sprite and animation frame from code (posed skeletons, simple shapes),
+so the art can be regenerated or restyled without an external asset pack.
+Everything is drawn at 4x and downsampled with a hard alpha threshold => crisp pixel silhouettes.
+
+Usage:  python3 Tools/generate_art.py   (writes into Assets/Shade/Art)
+"""
+import math
+import os
+import random
+
+from PIL import Image, ImageDraw, ImageFilter
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Assets", "Shade", "Art")
+S = 4  # supersampling factor
+
+# ---- Palette: cold night, black silhouettes, sparse warm accents ----------------------------
+INK = (12, 11, 20, 255)
+INK_RIM = (44, 52, 86, 255)
+SCARF = (214, 48, 58, 255)
+SCARF_DARK = (150, 28, 40, 255)
+EYE = (232, 240, 255, 255)
+STEEL = (196, 206, 224, 255)
+SLASH = (240, 246, 255, 255)
+ENEMY = (26, 20, 26, 255)
+ENEMY_EYE = (255, 138, 42, 255)
+BOAR_EYE = (255, 70, 50, 255)
+TOAD_EYE = (190, 255, 90, 255)
+CROW_EYE = (255, 220, 80, 255)
+BONE = (230, 222, 200, 255)
+HAT = (58, 40, 34, 255)
+WOOD = (70, 48, 36, 255)
+WOOD_DARK = (44, 30, 24, 255)
+FLAME = (255, 180, 70, 255)
+FLAME_CORE = (255, 240, 180, 255)
+TORII = (192, 52, 43, 255)
+METAL = (138, 147, 166, 255)
+METAL_HI = (205, 212, 226, 255)
+
+
+def out(path):
+    full = os.path.join(ROOT, path)
+    os.makedirs(os.path.dirname(full), exist_ok=True)
+    return full
+
+
+class Canvas:
+    """A supersampled RGBA canvas with y-up coordinates in final-pixel units."""
+
+    def __init__(self, w, h):
+        self.w, self.h = w, h
+        self.img = Image.new("RGBA", (w * S, h * S), (0, 0, 0, 0))
+        self.d = ImageDraw.Draw(self.img)
+
+    def p(self, x, y):
+        return (x * S, (self.h - y) * S)
+
+    def line(self, a, b, width, color):
+        self.d.line([self.p(*a), self.p(*b)], fill=color, width=max(1, int(width * S)))
+        r = width * S / 2
+        for q in (a, b):
+            x, y = self.p(*q)
+            self.d.ellipse([x - r, y - r, x + r, y + r], fill=color)
+
+    def poly(self, pts, color):
+        self.d.polygon([self.p(*q) for q in pts], fill=color)
+
+    def circle(self, c, r, color):
+        x, y = self.p(*c)
+        self.d.ellipse([x - r * S, y - r * S, x + r * S, y + r * S], fill=color)
+
+    def ellipse(self, c, rx, ry, color):
+        x, y = self.p(*c)
+        self.d.ellipse([x - rx * S, y - ry * S, x + rx * S, y + ry * S], fill=color)
+
+    def rect(self, x0, y0, x1, y1, color):
+        a, b = self.p(x0, y1), self.p(x1, y0)
+        self.d.rectangle([a, b], fill=color)
+
+    def finish(self, threshold=110, soft=False):
+        small = self.img.resize((self.w, self.h), Image.BOX)
+        if soft:
+            return small
+        px = small.load()
+        for y in range(self.h):
+            for x in range(self.w):
+                r, g, b, a = px[x, y]
+                px[x, y] = (r, g, b, 255) if a >= threshold else (0, 0, 0, 0)
+        return small
+
+
+def rotate_pts(pts, center, deg):
+    a = math.radians(deg)
+    cx, cy = center
+    res = []
+    for x, y in pts:
+        dx, dy = x - cx, y - cy
+        res.append((cx + dx * math.cos(a) - dy * math.sin(a), cy + dx * math.sin(a) + dy * math.cos(a)))
+    return res
+
+
+def polar(origin, length, deg_from_down):
+    """Angle measured from straight down, positive = towards facing (+x)."""
+    a = math.radians(deg_from_down)
+    return (origin[0] + math.sin(a) * length, origin[1] - math.cos(a) * length)
+
+
+# ---- Humanoid rig -------------------------------------------------------------------------
+
+def humanoid(c, pose, *, body=INK, limb=3.6, torso_len=11.0, head_r=4.6, cx=24.0, rot=0.0,
+             scale=1.0, extras=None):
+    """
+    pose keys: hip (x,y), lean (deg, + = forward), arm_f/arm_b = (shoulder_deg, elbow_deg),
+    leg_f/leg_b = (hip_deg, knee_deg). Angles from straight down; elbow/knee are relative.
+    Returns key joint positions for accessories.
+    """
+    hx, hy = pose.get("hip", (0.0, 15.5))
+    hip = (cx + hx * scale, hy * scale + 1.5)
+    lean = pose.get("lean", 0.0)
+    top = polar(hip, torso_len * scale, 180 - lean)  # torso goes up
+    neck = top
+    head = polar(neck, (head_r + 1.2) * scale, 180 - lean * 0.6)
+
+    def limb_chain(root, a1, a2, l1, l2):
+        j1 = polar(root, l1 * scale, a1)
+        j2 = polar(j1, l2 * scale, a1 + a2)
+        return j1, j2
+
+    pts = {"hip": hip, "neck": neck, "head": head}
+    legs = []
+    for key in ("leg_b", "leg_f"):
+        a1, a2 = pose.get(key, (0, 0))
+        knee, foot = limb_chain(hip, a1, -abs(a2) if a2 < 0 else a2, 7.6, 7.8)
+        legs.append((key, knee, foot))
+    arms = []
+    shoulder = polar(hip, (torso_len - 1.5) * scale, 180 - lean)
+    for key in ("arm_b", "arm_f"):
+        a1, a2 = pose.get(key, (10, 20))
+        elbow, hand = limb_chain(shoulder, a1, a2, 6.0, 6.0)
+        arms.append((key, elbow, hand))
+        pts[key + "_hand"] = hand
+        pts[key + "_elbow"] = elbow
+    pts["shoulder"] = shoulder
+    for key, knee, foot in legs:
+        pts[key + "_foot"] = foot
+
+    def R(q):
+        return rotate_pts([q], (cx, 18 * scale), rot)[0] if rot else q
+
+    # draw order: back limbs, torso, head, front limbs
+    if extras and "behind" in extras:
+        extras["behind"](c, {k: R(v) for k, v in pts.items()})
+    shade = tuple(max(0, v - 6) for v in body[:3]) + (255,)
+    for key, knee, foot in legs:
+        if key == "leg_b":
+            c.line(R(hip), R(knee), limb * scale, shade)
+            c.line(R(knee), R(foot), limb * scale, shade)
+    for key, elbow, hand in arms:
+        if key == "arm_b":
+            c.line(R(shoulder), R(elbow), limb * 0.9 * scale, shade)
+            c.line(R(elbow), R(hand), limb * 0.9 * scale, shade)
+    c.line(R(hip), R(top), (limb + 2.4) * scale, body)
+    c.circle(R(head), head_r * scale, body)
+    for key, knee, foot in legs:
+        if key == "leg_f":
+            c.line(R(hip), R(knee), limb * scale, body)
+            c.line(R(knee), R(foot), limb * scale, body)
+    for key, elbow, hand in arms:
+        if key == "arm_f":
+            c.line(R(shoulder), R(elbow), limb * 0.9 * scale, body)
+            c.line(R(elbow), R(hand), limb * 0.9 * scale, body)
+    if extras and "front" in extras:
+        extras["front"](c, {k: R(v) for k, v in pts.items()})
+    return {k: R(v) for k, v in pts.items()}
+
+
+def ninja_extras(scarf_wave=0.0, scarf_lift=0.0, katana=None, slash=None, eye=True, scarf_len=1.0):
+    def behind(c, j):
+        # scabbard on the back
+        n = j["neck"]
+        h = j["hip"]
+        c.line((n[0] - 3.2, n[1] + 1.5), (h[0] - 5.5, h[1] - 3.5), 1.4, (40, 36, 52, 255))
+        # scarf tails trail behind (to -x)
+        base = (n[0] - 1.0, n[1] + 0.8)
+        pts = [base]
+        for i in range(1, 6):
+            t = i / 5.0
+            x = base[0] - 11.0 * t * scarf_len
+            y = base[1] + scarf_lift * t + math.sin(scarf_wave + t * 4.2) * 1.8 * t
+            pts.append((x, y))
+        for i in range(len(pts) - 1):
+            w = 2.6 * (1.0 - i / 6.0) + 0.8
+            col = SCARF if i < 3 else SCARF_DARK
+            c.line(pts[i], pts[i + 1], w, col)
+
+    def front(c, j):
+        hd = j["head"]
+        # scarf wrap around neck
+        n = j["neck"]
+        c.line((n[0] - 2.2, n[1] + 0.6), (n[0] + 2.4, n[1] + 1.0), 2.4, SCARF)
+        if eye:
+            c.rect(hd[0] + 0.6, hd[1] + 0.3, hd[0] + 4.0, hd[1] + 1.4, EYE)
+        if katana is not None:
+            hand = j["arm_f_hand"]
+            tip = polar(hand, 15.0, katana)
+            c.line(hand, tip, 1.3, STEEL)
+            guard = polar(hand, 1.2, katana)
+            c.line(polar(guard, 1.6, katana + 90), polar(guard, 1.6, katana - 90), 1.2, (80, 70, 60, 255))
+        if slash is not None:
+            cx_, cy_, r, a0, a1 = slash
+            steps = 14
+            for i in range(steps):
+                t0 = a0 + (a1 - a0) * i / steps
+                t1 = a0 + (a1 - a0) * (i + 1) / steps
+                w = 1.0 + 2.6 * math.sin(math.pi * (i + 0.5) / steps)
+                c.line(polar((cx_, cy_), r, t0), polar((cx_, cy_), r, t1), w, SLASH)
+
+    return {"behind": behind, "front": front}
+
+
+def save(img, path):
+    img.save(out(path))
+
+
+def frame48():
+    return Canvas(48, 48)
+
+
+# ---- Player animations --------------------------------------------------------------------
+
+def gen_player():
+    P = "Characters/Player/"
+
+    def draw(pose, name, **kw):
+        c = frame48()
+        ex = ninja_extras(**{k: v for k, v in kw.items() if k in ("scarf_wave", "scarf_lift", "katana", "slash", "eye", "scarf_len")})
+        humanoid(c, pose, extras=ex, rot=kw.get("rot", 0.0))
+        save(c.finish(), P + name + ".png")
+
+    # Idle: breathing, scarf drifting
+    for i in range(4):
+        t = i / 4 * math.tau
+        bob = math.sin(t) * 0.5
+        draw({"hip": (0, 15.2 + bob), "lean": 4, "arm_f": (18, 40), "arm_b": (-10, 35),
+              "leg_f": (12, -14), "leg_b": (-10, -8)}, f"idle_{i}", scarf_wave=t, scarf_lift=-2.5)
+
+    # Run: 8 frames, strong forward lean
+    for i in range(8):
+        t = i / 8 * math.tau
+        s = math.sin(t)
+        bob = abs(math.cos(t)) * 1.2
+        legf = (s * 48, -(35 + 30 * max(0, math.cos(t))))
+        legb = (-s * 48, -(35 + 30 * max(0, -math.cos(t))))
+        draw({"hip": (0, 14.0 + bob), "lean": 22, "arm_f": (-s * 55 + 10, 70), "arm_b": (s * 55 + 10, 70),
+              "leg_f": legf, "leg_b": legb}, f"run_{i}", scarf_wave=t * 2, scarf_lift=1.5)
+
+    # Jump (rise) and fall
+    draw({"hip": (0, 16.5), "lean": 8, "arm_f": (150, 20), "arm_b": (-150, -20),
+          "leg_f": (40, -80), "leg_b": (-5, -30)}, "jump_0", scarf_wave=0.5, scarf_lift=-5)
+    draw({"hip": (0, 16.5), "lean": 6, "arm_f": (130, 30), "arm_b": (-130, -30),
+          "leg_f": (35, -70), "leg_b": (0, -40)}, "jump_1", scarf_wave=1.0, scarf_lift=-4)
+    draw({"hip": (0, 16.0), "lean": 2, "arm_f": (110, 40), "arm_b": (-110, -30),
+          "leg_f": (20, -25), "leg_b": (-15, -15)}, "fall_0", scarf_wave=2.0, scarf_lift=5)
+    draw({"hip": (0, 16.0), "lean": 0, "arm_f": (120, 30), "arm_b": (-120, -20),
+          "leg_f": (25, -20), "leg_b": (-20, -10)}, "fall_1", scarf_wave=3.0, scarf_lift=6)
+
+    # Land (squash)
+    draw({"hip": (0, 10.5), "lean": 25, "arm_f": (40, 60), "arm_b": (-20, 50),
+          "leg_f": (60, -110), "leg_b": (-30, -100)}, "land_0", scarf_wave=0.0, scarf_lift=-1)
+
+    # Dash: horizontal, low, scarf streaming straight back
+    for i in range(3):
+        draw({"hip": (-1 + i * 0.3, 13.0), "lean": 55, "arm_f": (95, 10), "arm_b": (-60, 20),
+              "leg_f": (35, -60), "leg_b": (-70, -20)}, f"dash_{i}", scarf_wave=i * 2.0, scarf_lift=1.0,
+             scarf_len=1.35)
+
+    # Wall slide: back to the wall (wall is at -x side in sprite space => sprite faces away)
+    for i in range(2):
+        draw({"hip": (-3, 15.5), "lean": -10, "arm_f": (40, 50), "arm_b": (-160, 15 + i * 6),
+              "leg_f": (40, -70), "leg_b": (-25, -60)}, f"wallslide_{i}", scarf_wave=i * 1.5, scarf_lift=7)
+
+    # Double jump: tucked spin (4 frames, full rotation)
+    for i in range(4):
+        draw({"hip": (0, 17.0), "lean": 30, "arm_f": (60, 90), "arm_b": (20, 90),
+              "leg_f": (95, -140), "leg_b": (80, -130)}, f"doublejump_{i}", scarf_wave=i, scarf_lift=0,
+             rot=-i * 90.0)
+
+    # Hurt: recoil
+    draw({"hip": (-1, 15.5), "lean": -22, "arm_f": (-40, -20), "arm_b": (-70, -30),
+          "leg_f": (25, -20), "leg_b": (-10, -15)}, "hurt_0", scarf_wave=1, scarf_lift=4, eye=False)
+    draw({"hip": (-1.5, 15.0), "lean": -15, "arm_f": (-20, -30), "arm_b": (-50, -30),
+          "leg_f": (20, -25), "leg_b": (-12, -20)}, "hurt_1", scarf_wave=2, scarf_lift=2, eye=False)
+
+    # Death: knees buckle, collapse, fade to a lying silhouette
+    death = [
+        ({"hip": (-1, 14.5), "lean": -25, "arm_f": (-40, -30), "arm_b": (-70, -20), "leg_f": (25, -40), "leg_b": (-10, -30)}, 0),
+        ({"hip": (-1, 11.0), "lean": -5, "arm_f": (20, 20), "arm_b": (-20, 20), "leg_f": (70, -120), "leg_b": (40, -110)}, 0),
+        ({"hip": (0, 8.0), "lean": 35, "arm_f": (40, 10), "arm_b": (10, 10), "leg_f": (90, -150), "leg_b": (80, -140)}, 0),
+        ({"hip": (0, 5.0), "lean": 70, "arm_f": (80, 10), "arm_b": (60, 10), "leg_f": (90, -170), "leg_b": (95, -160)}, 0),
+        ({"hip": (-4, 2.5), "lean": 88, "arm_f": (90, 0), "arm_b": (85, 0), "leg_f": (-90, 0), "leg_b": (-88, 0)}, 0),
+        ({"hip": (-4, 2.5), "lean": 88, "arm_f": (90, 0), "arm_b": (85, 0), "leg_f": (-90, 0), "leg_b": (-88, 0)}, 0),
+    ]
+    for i, (pose, _) in enumerate(death):
+        draw(pose, f"death_{i}", scarf_wave=i * 0.7, scarf_lift=-6 + i * -0.5, eye=i < 2)
+
+    # Attack (katana slash): draw → windup → slash (event frame) → follow-through → recover
+    atk = [
+        ({"hip": (0, 15.0), "lean": 6, "arm_f": (-30, 60), "arm_b": (-20, 50), "leg_f": (18, -16), "leg_b": (-12, -8)}, 200, None),
+        ({"hip": (-0.5, 14.6), "lean": -6, "arm_f": (-150, 40), "arm_b": (-120, 40), "leg_f": (22, -20), "leg_b": (-16, -10)}, 160, None),
+        ({"hip": (1, 14.2), "lean": 20, "arm_f": (60, 10), "arm_b": (30, 30), "leg_f": (40, -40), "leg_b": (-25, -10)}, 85, (26, 22, 13, -10, 150)),
+        ({"hip": (1.5, 14.0), "lean": 26, "arm_f": (30, 10), "arm_b": (10, 30), "leg_f": (42, -44), "leg_b": (-28, -10)}, 40, (26, 22, 13, 60, 170)),
+        ({"hip": (1, 14.6), "lean": 15, "arm_f": (20, 30), "arm_b": (-10, 40), "leg_f": (30, -30), "leg_b": (-20, -10)}, 30, None),
+        ({"hip": (0, 15.0), "lean": 6, "arm_f": (10, 40), "arm_b": (-10, 35), "leg_f": (14, -14), "leg_b": (-10, -8)}, 20, None),
+    ]
+    for i, (pose, kat, sl) in enumerate(atk):
+        draw(pose, f"attack_{i}", scarf_wave=i * 0.9, scarf_lift=-1 + i * 0.5, katana=kat, slash=sl)
+
+
+# ---- Enemies ------------------------------------------------------------------------------
+
+def ashigaru_extras(eye_color=ENEMY_EYE, spear=True, spear_angle=160, eye=True):
+    def behind(c, j):
+        if spear:
+            hand = j["arm_b_hand"]
+            a = polar(hand, -6, spear_angle)
+            b = polar(hand, 17, spear_angle)
+            c.line(a, b, 1.2, (60, 46, 38, 255))
+            tip = polar(b, 3.5, spear_angle)
+            c.line(b, tip, 1.8, METAL_HI)
+
+    def front(c, j):
+        hd = j["head"]
+        # jingasa conical hat
+        c.poly([(hd[0] - 8, hd[1] + 1.2), (hd[0] + 8, hd[1] + 1.2), (hd[0] + 0.5, hd[1] + 6.5)], HAT)
+        if eye:
+            c.rect(hd[0] + 1.0, hd[1] - 1.2, hd[0] + 3.6, hd[1] + 0.0, eye_color)
+
+    return {"behind": behind, "front": front}
+
+
+def gen_patrol():
+    P = "Characters/Ashigaru/"
+
+    def draw(pose, name, **kw):
+        c = frame48()
+        humanoid(c, pose, body=ENEMY, limb=4.0, torso_len=11.5, head_r=4.2,
+                 extras=ashigaru_extras(**kw))
+        save(c.finish(), P + name + ".png")
+
+    for i in range(6):
+        t = i / 6 * math.tau
+        s = math.sin(t)
+        draw({"hip": (0, 15.2 + abs(math.cos(t)) * 0.7), "lean": 8, "arm_f": (-s * 30 + 10, 50), "arm_b": (100, 60),
+              "leg_f": (s * 32, -(20 + 25 * max(0, math.cos(t)))), "leg_b": (-s * 32, -(20 + 25 * max(0, -math.cos(t))))},
+             f"walk_{i}", spear_angle=150 + s * 4)
+    for i in range(2):
+        draw({"hip": (0, 15.4 - i * 0.4), "lean": 2, "arm_f": (10, 30), "arm_b": (100, 60),
+              "leg_f": (10, -10), "leg_b": (-8, -6)}, f"idle_{i}", spear_angle=170)
+    draw({"hip": (-1, 15.0), "lean": -20, "arm_f": (-50, -20), "arm_b": (70, 60),
+          "leg_f": (20, -20), "leg_b": (-12, -14)}, "hurt_0", spear_angle=130, eye=False)
+    draw({"hip": (-1.5, 14.6), "lean": -12, "arm_f": (-30, -30), "arm_b": (80, 60),
+          "leg_f": (18, -24), "leg_b": (-12, -18)}, "hurt_1", spear_angle=140, eye=False)
+    death = [
+        {"hip": (-1, 13.5), "lean": -25, "arm_f": (-50, -30), "arm_b": (40, 40), "leg_f": (30, -40), "leg_b": (-10, -30)},
+        {"hip": (-1, 10.5), "lean": -40, "arm_f": (-90, -20), "arm_b": (-30, 20), "leg_f": (70, -110), "leg_b": (40, -100)},
+        {"hip": (-1, 6.5), "lean": -70, "arm_f": (-120, 0), "arm_b": (-80, 0), "leg_f": (90, -150), "leg_b": (80, -140)},
+        {"hip": (3, 3.0), "lean": -88, "arm_f": (-95, 0), "arm_b": (-90, 0), "leg_f": (90, 0), "leg_b": (88, 0)},
+        {"hip": (3, 3.0), "lean": -88, "arm_f": (-95, 0), "arm_b": (-90, 0), "leg_f": (90, 0), "leg_b": (88, 0)},
+    ]
+    for i, pose in enumerate(death):
+        draw(pose, f"death_{i}", spear=i < 2, eye=i < 1)
+
+
+def gen_boar():
+    P = "Characters/Boar/"
+
+    def draw(name, phase=0.0, gallop=0.0, crouch=0.0, tilt=0.0, eye=True, dead=0.0):
+        c = frame48()
+        cx, base = 22.0, 2.0
+        body_y = base + 11.0 - crouch * 2.0 - dead * 7.0
+        # legs (4) — gallop swings them
+        legs = [(cx - 8, 0.0), (cx - 4, math.pi), (cx + 6, math.pi * 0.5), (cx + 10, math.pi * 1.5)]
+        for i, (lx, off) in enumerate(legs):
+            sw = math.sin(phase + off) * gallop * 38
+            if dead > 0.5:
+                sw = 90 - i * 10
+            top = (lx, body_y - 1.5)
+            foot = polar(top, 8.0 - crouch, sw)
+            col = ENEMY if i % 2 else tuple(max(0, v - 8) for v in ENEMY[:3]) + (255,)
+            c.line(top, foot, 3.0, col)
+        pts = [(cx - 13, body_y + 1), (cx - 9, body_y + 7.5), (cx + 2, body_y + 9.5), (cx + 10, body_y + 7),
+               (cx + 13, body_y + 2), (cx + 9, body_y - 3), (cx - 9, body_y - 3)]
+        pts = rotate_pts(pts, (cx, body_y), tilt)
+        c.poly(pts, ENEMY)
+        # mane spikes
+        for k in range(5):
+            x = cx - 8 + k * 4
+            c.poly(rotate_pts([(x - 1.5, body_y + 7.5), (x + 1.5, body_y + 8.5), (x - 1.0, body_y + 11.5)], (cx, body_y), tilt), ENEMY)
+        # head + snout
+        hx, hy = rotate_pts([(cx + 14, body_y + 2.0 - crouch)], (cx, body_y), tilt)[0]
+        c.circle((hx, hy), 5.0, ENEMY)
+        c.poly([(hx + 2, hy + 1.5), (hx + 9, hy - 0.5), (hx + 9, hy - 4.0), (hx + 2, hy - 4.5)], ENEMY)
+        c.line((hx + 5, hy - 3.5), (hx + 8, hy + 1.5), 1.4, BONE)  # tusk
+        c.poly([(hx - 3, hy + 3), (hx - 1, hy + 8), (hx + 1, hy + 3.5)], ENEMY)  # ear
+        if eye:
+            c.rect(hx + 0.5, hy + 0.5, hx + 3.0, hy + 2.0, BOAR_EYE)
+        save(c.finish(), P + name + ".png")
+
+    for i in range(4):
+        draw(f"walk_{i}", phase=i / 4 * math.tau, gallop=0.5)
+    for i in range(2):
+        draw(f"windup_{i}", phase=i * math.pi, gallop=0.25, crouch=1.5, tilt=-6 - i * 3)
+    for i in range(4):
+        draw(f"charge_{i}", phase=i / 4 * math.tau, gallop=1.0, tilt=4)
+    for i in range(2):
+        draw(f"recover_{i}", phase=0, gallop=0.0, crouch=0.6 + i * 0.3, tilt=-3)
+    draw("hurt_0", tilt=-12, eye=False)
+    draw("hurt_1", tilt=-6, eye=False)
+    for i in range(4):
+        draw(f"death_{i}", dead=min(1.0, i / 2.0), tilt=-15 * min(i, 2), eye=False)
+
+
+def gen_toad():
+    P = "Characters/Toad/"
+
+    def draw(name, squash=0.0, stretch=0.0, legs_out=0.0, eye=True, dead=0.0, mouth=False):
+        c = frame48()
+        cx = 24.0
+        h = 13.0 * (1.0 - squash * 0.35 + stretch * 0.25) * (1.0 - dead * 0.55)
+        w = 11.0 * (1.0 + squash * 0.25 - stretch * 0.15) * (1.0 + dead * 0.3)
+        base = 2.0 + legs_out * 5.0
+        # hind legs
+        for side in (-1, 1):
+            knee = (cx + side * (w * 0.75), base + 4.0 - legs_out * 2.0)
+            foot = (cx + side * (w * 0.95 + legs_out * 2.0), 2.0)
+            c.line((cx + side * w * 0.4, base + 3.0), knee, 3.4, ENEMY)
+            c.line(knee, foot, 3.0, ENEMY)
+        c.ellipse((cx, base + h * 0.5), w, h * 0.5, ENEMY)
+        # horns
+        top = base + h
+        c.poly([(cx - 4, top - 1.5), (cx - 2.2, top - 1), (cx - 5, top + 3)], ENEMY)
+        c.poly([(cx + 4, top - 1.5), (cx + 2.2, top - 1), (cx + 5, top + 3)], ENEMY)
+        if eye:
+            c.circle((cx + 3.5, top - 3.5), 1.6, TOAD_EYE)
+            c.circle((cx + 7.5, top - 4.0), 1.3, TOAD_EYE)
+        if mouth:
+            c.line((cx + 4, base + h * 0.45), (cx + w - 0.5, base + h * 0.5), 1.0, (160, 40, 50, 255))
+        save(c.finish(), P + name + ".png")
+
+    draw("idle_0")
+    draw("idle_1", squash=0.12)
+    for i in range(4):
+        draw(f"walk_{i}", squash=[0.0, 0.25, 0.0, -0.1][i], stretch=[0, 0, 0.2, 0.1][i])
+    draw("crouch_0", squash=0.55, mouth=True)
+    draw("jump_0", stretch=1.0, legs_out=0.6)
+    draw("fall_0", stretch=0.3, legs_out=0.3)
+    draw("land_0", squash=0.7)
+    draw("hurt_0", squash=0.3, eye=False, mouth=True)
+    draw("hurt_1", squash=0.15, eye=False)
+    for i in range(4):
+        draw(f"death_{i}", dead=min(1.0, i / 2.5), squash=0.2 * i, eye=False)
+
+
+def gen_crow():
+    P = "Characters/Crow/"
+
+    def draw(name, wing=0.0, dive=0.0, eye=True, dead=0.0):
+        c = frame48()
+        cx, cy = 24.0, 24.0 - dead * 18.0
+        tilt = -dive * 35.0 - dead * 160.0
+        body = [(cx - 8, cy + 1), (cx - 3, cy + 4), (cx + 5, cy + 3.5), (cx + 8, cy + 1), (cx + 5, cy - 2.5), (cx - 4, cy - 2.5)]
+        tail = [(cx - 7, cy + 1), (cx - 15, cy + 3.5), (cx - 14, cy - 1.5)]
+        head = (cx + 8.0, cy + 3.0)
+        beak = [(cx + 11, cy + 4.0), (cx + 16, cy + 2.2), (cx + 11, cy + 1.8)]
+        # wings: angle from horizontal
+        a = math.radians(wing)
+        span = 15.0 * (1.0 - dive * 0.45)
+        wtip_b = (cx - 2 - span * 0.5, cy + 3 + math.sin(a) * span * 0.9)
+        wtip_f = (cx + 1 - span * 0.35, cy + 2 + math.sin(a + 0.25) * span)
+        wingb = [(cx - 3, cy + 2.5), (cx + 3, cy + 2.5), wtip_b, (wtip_b[0] - 4, wtip_b[1] - 1.5)]
+        wingf = [(cx - 1, cy + 2.0), (cx + 5, cy + 2.0), wtip_f, (wtip_f[0] - 5, wtip_f[1] - 2.0)]
+        dark = tuple(max(0, v - 8) for v in ENEMY[:3]) + (255,)
+        c.poly(rotate_pts(wingb, (cx, cy), tilt), dark)
+        c.poly(rotate_pts(tail, (cx, cy), tilt), ENEMY)
+        c.poly(rotate_pts(body, (cx, cy), tilt), ENEMY)
+        hx, hy = rotate_pts([head], (cx, cy), tilt)[0]
+        c.circle((hx, hy), 3.4, ENEMY)
+        c.poly(rotate_pts(beak, (cx, cy), tilt), (60, 52, 44, 255))
+        c.poly(rotate_pts(wingf, (cx, cy), tilt), ENEMY)
+        if eye:
+            c.circle((hx + 1.0, hy + 0.8), 0.9, CROW_EYE)
+        save(c.finish(), P + name + ".png")
+
+    for i, w in enumerate([60, 15, -40, 10]):
+        draw(f"fly_{i}", wing=w)
+    draw("windup_0", wing=75)
+    draw("windup_1", wing=85)
+    draw("swoop_0", wing=-10, dive=1.0)
+    draw("swoop_1", wing=-20, dive=1.0)
+    draw("hurt_0", wing=90, eye=False)
+    draw("hurt_1", wing=40, eye=False)
+    for i in range(4):
+        draw(f"death_{i}", wing=80 - i * 30, dead=i / 3.0, eye=False)
+
+
+# ---- World --------------------------------------------------------------------------------
+
+def gen_tiles():
+    rnd = random.Random(7)
+    for variant in range(3):
+        for kind in ("top", "inner"):
+            img = Image.new("RGBA", (32, 32), INK)
+            px = img.load()
+            for y in range(32):
+                for x in range(32):
+                    n = rnd.random()
+                    if n < 0.06:
+                        px[x, y] = (20, 19, 31, 255)
+                    elif n < 0.09:
+                        px[x, y] = (8, 7, 14, 255)
+            # stone seams
+            d = ImageDraw.Draw(img)
+            yseam = 10 + variant * 5
+            d.line([(0, yseam), (31, yseam)], fill=(22, 22, 36, 255))
+            xs = 8 + variant * 9
+            d.line([(xs, 0), (xs, yseam)], fill=(22, 22, 36, 255))
+            d.line([((xs + 14) % 32, yseam), ((xs + 14) % 32, 31)], fill=(22, 22, 36, 255))
+            if kind == "top":
+                # moonlit rim + grass tufts
+                for x in range(32):
+                    px[x, 0] = (88, 104, 150, 255)
+                    px[x, 1] = (52, 62, 98, 255)
+                    px[x, 2] = INK_RIM if rnd.random() < 0.5 else (30, 34, 56, 255)
+                img2 = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+                img2.paste(img, (0, 0))
+                img = img2
+            img.save(out(f"World/tile_{kind}_{variant}.png"))
+
+    # Grass tufts decoration (sits on top of tiles)
+    img = Image.new("RGBA", (32, 8), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    for x in range(0, 32, 3):
+        h = rnd.randint(2, 7)
+        d.line([(x, 7), (x + rnd.randint(-1, 1), 7 - h)], fill=(18, 20, 34, 255))
+    img.save(out("World/grass.png"))
+
+
+def gen_hazards():
+    # Spikes (one tile)
+    c = Canvas(32, 32)
+    for i in range(4):
+        x = 4 + i * 8
+        c.poly([(x - 4, 0), (x + 4, 0), (x, 14)], METAL)
+        c.poly([(x - 0.5, 1), (x + 1.2, 1), (x, 12)], METAL_HI)
+    c.rect(0, 0, 32, 2.5, (60, 64, 80, 255))
+    save(c.finish(), "World/spikes.png")
+
+    # Saw blade (2x2 tiles)
+    c = Canvas(64, 64)
+    teeth = 14
+    pts = []
+    for i in range(teeth * 2):
+        a = math.tau * i / (teeth * 2)
+        r = 30 if i % 2 == 0 else 24
+        pts.append((32 + math.cos(a) * r, 32 + math.sin(a) * r))
+    c.poly(pts, METAL)
+    c.circle((32, 32), 20, (110, 118, 138, 255))
+    c.circle((32, 32), 9, SCARF_DARK)
+    c.circle((32, 32), 4, (40, 40, 50, 255))
+    for i in range(3):
+        a = math.tau * i / 3
+        c.line((32 + math.cos(a) * 11, 32 + math.sin(a) * 11), (32 + math.cos(a) * 18, 32 + math.sin(a) * 18), 2.0, METAL_HI)
+    save(c.finish(), "World/saw.png")
+
+    # Timed spike trap: base + 4 extension frames
+    for i, ext in enumerate([0.0, 0.35, 0.75, 1.0]):
+        c = Canvas(32, 32)
+        h = 2 + 14 * ext
+        for k in range(4):
+            x = 4 + k * 8
+            if ext > 0:
+                c.poly([(x - 3, 4), (x + 3, 4), (x, 4 + h)], METAL)
+                c.poly([(x - 0.4, 5), (x + 1, 5), (x, 3 + h)], METAL_HI)
+        c.rect(0, 0, 32, 5, (52, 40, 40, 255))
+        for k in range(4):
+            c.rect(2 + k * 8, 3.5, 6 + k * 8, 5, (200, 70, 40, 255) if ext == 0 else (90, 50, 45, 255))
+        save(c.finish(), f"World/trap_{i}.png")
+
+    # Moving platform plank (3 tiles wide, half tile tall)
+    c = Canvas(96, 16)
+    c.rect(0, 3, 96, 14, WOOD)
+    c.rect(0, 12, 96, 14, (120, 86, 60, 255))
+    for x in (2, 32, 64, 93):
+        c.rect(x, 1, x + 2, 15, WOOD_DARK)
+    for x in range(10, 96, 22):
+        c.rect(x, 6, x + 9, 7.2, WOOD_DARK)
+    save(c.finish(), "World/platform.png")
+
+
+def gen_props():
+    # Stone lantern checkpoint: unlit + 3 flame frames
+    for i in range(4):
+        c = Canvas(32, 48)
+        c.rect(12, 0, 20, 4, (60, 60, 72, 255))
+        c.rect(14, 4, 18, 18, (54, 54, 66, 255))
+        c.rect(9, 18, 23, 20, (64, 64, 78, 255))
+        c.rect(10, 20, 22, 30, (48, 48, 60, 255))
+        c.poly([(6, 30), (26, 30), (16, 38)], (64, 64, 78, 255))
+        c.rect(15, 38, 17, 41, (64, 64, 78, 255))
+        if i == 0:
+            c.rect(13, 22, 19, 28, (20, 20, 28, 255))
+        else:
+            c.rect(13, 22, 19, 28, (255, 140, 50, 255))
+            fl = [(14.0, 22.5), (18.0, 22.5), (16.0 + (i - 2) * 0.8, 27.5 + i * 0.3)]
+            c.poly(fl, FLAME_CORE)
+        save(c.finish(), f"World/lantern_{i}.png")
+
+    # Glow (soft, additive-looking)
+    size = 64
+    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    px = img.load()
+    for y in range(size):
+        for x in range(size):
+            d = math.hypot(x - size / 2 + 0.5, y - size / 2 + 0.5) / (size / 2)
+            a = max(0.0, 1.0 - d) ** 2
+            px[x, y] = (255, 190, 110, int(a * 200))
+    img.save(out("World/glow.png"))
+
+    # Torii gate (goal)
+    c = Canvas(96, 96)
+    c.rect(18, 0, 26, 70, TORII)
+    c.rect(70, 0, 78, 70, TORII)
+    c.rect(10, 58, 86, 64, TORII)
+    c.poly([(2, 72), (94, 72), (90, 80), (6, 80)], (24, 18, 22, 255))
+    c.poly([(4, 70), (92, 70), (94, 73), (2, 73)], TORII)
+    c.rect(44, 64, 52, 72, TORII)
+    c.rect(16, 0, 28, 4, (40, 30, 30, 255))
+    c.rect(68, 0, 80, 4, (40, 30, 30, 255))
+    save(c.finish(), "World/torii.png")
+
+    # Wooden sign
+    c = Canvas(32, 32)
+    c.rect(14, 0, 18, 16, WOOD_DARK)
+    c.rect(3, 13, 29, 27, WOOD)
+    c.rect(3, 25, 29, 27, (120, 86, 60, 255))
+    for y in (17, 21):
+        c.rect(7, y, 25, y + 1.2, WOOD_DARK)
+    save(c.finish(), "World/sign.png")
+
+    # Hanging paper lantern (environment animation sways it)
+    c = Canvas(16, 32)
+    c.line((8, 32), (8, 22), 0.8, (30, 30, 40, 255))
+    c.ellipse((8, 15), 6, 7.5, (220, 70, 50, 255))
+    c.rect(3, 21, 13, 23, (40, 30, 30, 255))
+    c.rect(3, 7, 13, 9, (40, 30, 30, 255))
+    for y in (12, 15, 18):
+        c.rect(2.5, y, 13.5, y + 0.6, (170, 50, 40, 255))
+    save(c.finish(), "World/paper_lantern.png")
+
+    # Particles: soft dot and a hard pixel
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    px = img.load()
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - 7.5, y - 7.5) / 8
+            a = max(0.0, 1.0 - d) ** 1.5
+            px[x, y] = (255, 255, 255, int(a * 255))
+    img.save(out("FX/soft_dot.png"))
+    img = Image.new("RGBA", (4, 4), (255, 255, 255, 255))
+    img.save(out("FX/pixel.png"))
+    # Petal / leaf for ambient particles
+    c = Canvas(8, 8)
+    c.ellipse((4, 4), 3.5, 1.6, (255, 255, 255, 255))
+    save(c.finish(), "FX/petal.png")
+
+
+def gen_background():
+    W, H = 320, 180
+    # Sky gradient + moon
+    sky = Image.new("RGBA", (W, H))
+    px = sky.load()
+    top, mid, bot = (10, 10, 28), (34, 22, 58), (96, 36, 52)
+    for y in range(H):
+        t = y / (H - 1)
+        if t < 0.6:
+            k = t / 0.6
+            col = tuple(int(top[i] + (mid[i] - top[i]) * k) for i in range(3))
+        else:
+            k = (t - 0.6) / 0.4
+            col = tuple(int(mid[i] + (bot[i] - mid[i]) * k) for i in range(3))
+        for x in range(W):
+            px[x, y] = col + (255,)
+    rnd = random.Random(3)
+    for _ in range(90):
+        x, y = rnd.randrange(W), rnd.randrange(int(H * 0.55))
+        b = rnd.randint(120, 230)
+        px[x, y] = (b, b, min(255, b + 20), 255)
+    moon = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    md = ImageDraw.Draw(moon)
+    mx, my, mr = 228, 52, 26
+    for r in range(70, mr, -2):
+        a = int(26 * (1 - (r - mr) / (70 - mr)) ** 2)
+        md.ellipse([mx - r, my - r, mx + r, my + r], fill=(255, 220, 200, a))
+    md.ellipse([mx - mr, my - mr, mx + mr, my + mr], fill=(246, 232, 214, 255))
+    md.ellipse([mx - 10, my - 12, mx - 2, my - 4], fill=(226, 210, 194, 255))
+    md.ellipse([mx + 6, my + 4, mx + 14, my + 12], fill=(230, 214, 198, 255))
+    sky = Image.alpha_composite(sky, moon)
+    sky.save(out("Background/sky.png"))
+
+    def ridge(name, color, base, amp, freq, seed, trees=None, height=180):
+        r = random.Random(seed)
+        img = Image.new("RGBA", (W, height), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        phases = [r.random() * math.tau for _ in range(3)]
+        pts = []
+        for x in range(0, W + 1, 2):
+            t = x / W * math.tau
+            y = base + amp * (0.55 * math.sin(t * freq + phases[0]) + 0.3 * math.sin(t * freq * 2 + phases[1]) +
+                              0.15 * math.sin(t * freq * 5 + phases[2]))
+            pts.append((x, height - y))
+        d.polygon(pts + [(W, height), (0, height)], fill=color)
+        if trees:
+            for _ in range(trees):
+                x = r.randrange(W)
+                t = x / W * math.tau
+                y = base + amp * (0.55 * math.sin(t * freq + phases[0]) + 0.3 * math.sin(t * freq * 2 + phases[1]) +
+                                  0.15 * math.sin(t * freq * 5 + phases[2]))
+                h = r.randint(18, 42)
+                gy = height - y
+                for k in range(4):
+                    w = (4 - k) * h / 9
+                    yy = gy - k * h / 4.5
+                    d.polygon([(x - w, yy), (x + w, yy), (x, yy - h / 3)], fill=color)
+                    # wrap-around for seamless tiling
+                    for off in (-W, W):
+                        d.polygon([(x + off - w, yy), (x + off + w, yy), (x + off, yy - h / 3)], fill=color)
+                d.rectangle([x - 1, gy - 4, x + 1, gy + 2], fill=color)
+        img.save(out(f"Background/{name}.png"))
+
+    ridge("mountains", (40, 26, 60, 255), 70, 28, 2, 11)
+    ridge("hills", (24, 16, 38, 255), 46, 16, 3, 12, trees=26)
+    ridge("forest", (14, 10, 24, 255), 28, 10, 4, 13, trees=40)
+
+
+def main():
+    gen_player()
+    gen_patrol()
+    gen_boar()
+    gen_toad()
+    gen_crow()
+    gen_tiles()
+    gen_hazards()
+    gen_props()
+    gen_background()
+    count = sum(len(f) for _, _, f in os.walk(ROOT))
+    print(f"Generated art into {os.path.normpath(ROOT)} ({count} files)")
+
+
+if __name__ == "__main__":
+    main()
