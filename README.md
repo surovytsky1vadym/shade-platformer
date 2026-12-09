@@ -115,7 +115,8 @@ public class SentryEnemy : BaseEnemy
 - `Docs/KNOWN_ISSUES.md` — поточні проблеми й план v2.
 - `Docs/AI_NOTES.md` — як використовувався AI і що перевірялось.
 - `Docs/CHANGELOG.md` — зміст кожного релізу.
-- `Docs/notes/` — детальні нотатки кожної підсистеми: анімації, VFX, рівні, ігровий цикл.
+- `Docs/notes/` — детальні нотатки кожної підсистеми: анімації, VFX, звук (`audio.md`), рівні, ігровий цикл.
+- `Assets/Shade/Audio/CREDITS.md` — джерела й ліцензії звуків (усі CC0: Kenney, OpenGameArt).
 
 ## Команда та відповідальність
 
