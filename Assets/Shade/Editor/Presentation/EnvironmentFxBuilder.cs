@@ -25,7 +25,7 @@ namespace Shade.EditorTools
             var font = UnityEditor.AssetDatabase.LoadAssetAtPath<Font>("Assets/Shade/Fonts/PressStart2P.ttf");
             if (tm == null || font == null) return;
             tm.font = font;
-            tm.fontSize = 24;
+            tm.fontSize = 16;
             tm.characterSize = 0.0865f; // 1 font pixel = 1 screen pixel at 1080p with the 7-unit camera
             tm.color = new Color(0.93f, 0.9f, 0.8f, 1f);
             var mr = tm.GetComponent<MeshRenderer>();

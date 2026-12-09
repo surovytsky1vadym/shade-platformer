@@ -20,9 +20,11 @@ namespace Shade.UI
     /// </summary>
     public class MenuList : MonoBehaviour
     {
-        public float rowHeight = 76f;
+        public float rowHeight = 64f;
         public float width = 760f;
-        public int fontSize = 32;
+        public int fontSize = 24;
+        /// <summary>Seconds (unscaled) after Open() during which all input is ignored; keys pressed meanwhile never count.</summary>
+        public float inputDelay;
 
         public bool IsOpen => gameObject.activeSelf;
         public int Index { get; private set; }
@@ -39,6 +41,7 @@ namespace Shade.UI
         private string[] _labels = new string[0];
         private Vector3 _lastMouse;
         private int _openedFrame = -1;
+        private float _openedAt;
 
         private class Row
         {
@@ -84,8 +87,8 @@ namespace Shade.UI
             row.highlight = UiFactory.CreateImage("Highlight", row.rect, new Color(0.7f, 0.12f, 0.18f, 0.35f));
             row.label = UiFactory.CreateText("Label", row.rect, label, fontSize, TextAnchor.MiddleCenter, UiFactory.Steel, Vector2.zero, Vector2.one, new Vector2(0f, 4f), Vector2.zero);
             Sprite marker = UiFactory.ThemeSprite(t => t.marker);
-            row.left = MakeMarker(row.rect, marker, new Vector2(0f, 0.5f), 28f);
-            row.right = MakeMarker(row.rect, marker, new Vector2(1f, 0.5f), -28f);
+            row.left = MakeMarker(row.rect, marker, new Vector2(0f, 0.5f), 24f);
+            row.right = MakeMarker(row.rect, marker, new Vector2(1f, 0.5f), -24f);
             return row;
         }
 
@@ -101,6 +104,7 @@ namespace Shade.UI
             Index = 0;
             gameObject.SetActive(true);
             _openedFrame = Time.frameCount;
+            _openedAt = Time.unscaledTime;
             _lastMouse = Input.mousePosition;
             Refresh();
             Opened?.Invoke();
@@ -123,6 +127,7 @@ namespace Shade.UI
         private void Update()
         {
             if (_rows.Count == 0 || Time.frameCount == _openedFrame) return;
+            if (Time.unscaledTime - _openedAt < inputDelay) { _lastMouse = Input.mousePosition; return; }
 
             int before = Index;
             if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)) Select(Index + 1);
@@ -147,12 +152,14 @@ namespace Shade.UI
             }
         }
 
+        private static readonly Color Dim = new Color32(118, 124, 146, 255);
+
         private void Refresh()
         {
             for (int i = 0; i < _rows.Count; i++)
             {
                 bool on = i == Index;
-                _rows[i].label.color = on ? UiFactory.Bone : UiFactory.Steel;
+                _rows[i].label.color = on ? UiFactory.Bone : Dim;
                 _rows[i].highlight.enabled = on;
                 _rows[i].left.enabled = on;
                 _rows[i].right.enabled = on;

@@ -23,19 +23,16 @@ namespace Shade.UI
             var screen = root.gameObject.AddComponent<DeathScreen>();
             screen._root = root.gameObject;
             UiFactory.CreateImage("Dim", root, new Color(0f, 0f, 0f, 0.5f));
-            Vector2 mid = new Vector2(0.5f, 0.5f);
-            UiFactory.CreatePanel("Panel", root, mid, mid, new Vector2(-460f, -230f), new Vector2(460f, 230f));
-            UiFactory.CreateText("Header", root, "Тінь розвіялась", 48, TextAnchor.MiddleCenter, UiFactory.Bone, mid, mid, new Vector2(-420f, 100f), new Vector2(420f, 190f));
-            UiFactory.CreateBrush("Brush", root, mid, new Vector2(0f, 90f), 1.1f);
-            UiFactory.CreateHanko("Hanko", root, mid, new Vector2(395f, 185f), 0.55f);
-
-            screen.List = MenuList.Create(root, "Items", mid, new Vector2(0f, 10f));
-            screen.List.SetItems(
+            PanelLayout panel = PanelLayout.Create(root, 880f);
+            panel.Header("Тінь розвіялась", 40, hanko: true);
+            panel.Brush();
+            screen.List = panel.Menu("Items",
                 ("Спробувати знову", () => screen.RetryChosen?.Invoke()),
                 ("Головне меню", () => screen.QuitChosen?.Invoke()));
-
-            UiFactory.CreateText("Hint", root, "W/S — вибір   Space / Enter / J — ок", 16, TextAnchor.MiddleCenter, UiFactory.Steel,
-                mid, mid, new Vector2(-400f, -205f), new Vector2(400f, -165f));
+            // Mashing J/Space while dying must not skip the screen: ignore input briefly, then require a fresh key press.
+            screen.List.inputDelay = 0.35f;
+            panel.Footer("W/S — вибір   Space / Enter / J — ок");
+            panel.End();
             root.gameObject.SetActive(false);
             return screen;
         }
