@@ -30,8 +30,8 @@ ROBE = (30, 38, 74, 255)
 ROBE_HI = (52, 64, 112, 255)
 PANTS = (18, 18, 32, 255)
 OBI = (132, 34, 46, 255)
-RIM_PLAYER = (150, 176, 232, 255)
-RIM_ENEMY = (190, 62, 52, 255)
+RIM_PLAYER = (112, 132, 176, 255)   # ~35% softer than the original (150, 176, 232)
+RIM_ENEMY = (132, 44, 38, 255)      # ~33% softer than the original (190, 62, 52)
 STRAW = (190, 158, 98, 255)
 STRAW_DARK = (132, 104, 62, 255)
 STRAW_LINE = (96, 72, 44, 255)
@@ -66,13 +66,14 @@ def out(path):
 class Canvas:
     """A supersampled RGBA canvas with y-up coordinates in final-pixel units."""
 
-    def __init__(self, w, h):
+    def __init__(self, w, h, ox=0):
         self.w, self.h = w, h
+        self.ox = ox  # x shift in final pixels: lets a wider canvas keep drawing in the 48px-frame coordinates
         self.img = Image.new("RGBA", (w * S, h * S), (0, 0, 0, 0))
         self.d = ImageDraw.Draw(self.img)
 
     def p(self, x, y):
-        return (x * S, (self.h - y) * S)
+        return ((x + self.ox) * S, (self.h - y) * S)
 
     def line(self, a, b, width, color):
         self.d.line([self.p(*a), self.p(*b)], fill=color, width=max(1, int(width * S)))
@@ -210,7 +211,7 @@ def rim(img, color, halo_eyes=True):
                         nx, ny = x + dx, y + dy
                         if 0 <= nx < w and 0 <= ny < h and src[nx, ny][3] and tuple(src[nx, ny][:3]) not in EYE_COLORS:
                             q = px[nx, ny]
-                            px[nx, ny] = tuple(int(q[i] * 0.45 + (r, g, b)[i] * 0.55) for i in range(3)) + (255,)
+                            px[nx, ny] = tuple(int(q[i] * 0.65 + (r, g, b)[i] * 0.35) for i in range(3)) + (255,)
     for y in range(h):
         for x in range(w):
             if src[x, y][3]:
@@ -268,15 +269,15 @@ def ninja_extras(scarf_wave=0.0, scarf_lift=0.0, katana=None, slash=None, eye=Tr
         sa = (h[0] + d[0] * 1.5, h[1] + d[1] * 1.5)
         ang = rot - lean * 0.8
         if katana is None:
-            hilt_end = polar(sa, 4.6, 100 + ang)
+            hilt_end = polar(sa, 6.6, 100 + ang)
             c.line(sa, hilt_end, 1.9, TSUKA)
-            c.line(polar(sa, -0.2, 100 + ang), polar(sa, 0.6, 100 + ang), 2.8, GOLD)  # tsuba
+            c.line(polar(sa, -0.2, 100 + ang), polar(sa, 0.8, 100 + ang), 3.2, GOLD)  # tsuba
             c.line(hilt_end, polar(hilt_end, 0.8, 100 + ang), 2.2, GOLD)
-        saya_end = polar(sa, 15.5, -72 + ang)
-        c.line(sa, saya_end, 2.0, SAYA)
-        c.line(polar(sa, 1.5, -72 + ang), polar(sa, 14.5, -72 + ang), 0.7, SAYA_HI)
+        saya_end = polar(sa, 21.0, -72 + ang)
+        c.line(sa, saya_end, 2.4, SAYA)
+        c.line(polar(sa, 1.5, -72 + ang), polar(sa, 20.0, -72 + ang), 0.8, SAYA_HI)
         c.line(polar(sa, 1.0, -72 + ang), polar(sa, 2.4, -72 + ang), 2.4, GOLD)  # koiguchi
-        c.line(polar(sa, 14.6, -72 + ang), saya_end, 2.2, GOLD)                 # kojiri
+        c.line(polar(sa, 20.1, -72 + ang), saya_end, 2.4, GOLD)                 # kojiri
         # --- eye under the hat brim
         if eye:
             c.rect(hd[0] + 0.8, hd[1] - 0.3, hd[0] + 4.1, hd[1] + 0.9, EYE)
@@ -294,12 +295,15 @@ def ninja_extras(scarf_wave=0.0, scarf_lift=0.0, katana=None, slash=None, eye=Tr
         # --- drawn blade + slash arc
         if katana is not None:
             hand = j["arm_f_hand"]
-            tip = polar(hand, 17.0, katana)
-            c.line(polar(hand, -3.2, katana), hand, 1.9, TSUKA)
-            c.line(hand, tip, 1.7, STEEL)
-            c.line(polar(hand, 1.5, katana), polar(hand, 16.0, katana), 0.6, SLASH)
+            # longer blade, but never past the 48px frame edge (keeps canvas / pivot / collider unchanged)
+            sin_k = math.sin(math.radians(katana))
+            blen = min(25.0, (52.0 - hand[0]) / sin_k) if sin_k > 0.05 else 25.0  # 52 = right edge of the 64px canvas in frame coords
+            tip = polar(hand, blen, katana)
+            c.line(polar(hand, -4.6, katana), hand, 2.2, TSUKA)
+            c.line(hand, tip, 2.1, STEEL)
+            c.line(polar(hand, 1.5, katana), polar(hand, blen - 1.0, katana), 0.7, SLASH)
             guard = polar(hand, 1.2, katana)
-            c.line(polar(guard, 2.0, katana + 90), polar(guard, 2.0, katana - 90), 1.3, GOLD)
+            c.line(polar(guard, 2.6, katana + 90), polar(guard, 2.6, katana - 90), 1.5, GOLD)
         if slash is not None:
             cx_, cy_, r, a0, a1 = slash
             steps = 16
@@ -327,7 +331,7 @@ def gen_player():
     P = "Characters/Player/"
 
     def draw(pose, name, **kw):
-        c = frame48()
+        c = Canvas(64, 48, ox=8)  # 8px of extra room each side: the long katana and slash arc fit; pivot stays at the centre
         ex = ninja_extras(lean=pose.get("lean", 0.0), rot=kw.get("rot", 0.0),
                           **{k: v for k, v in kw.items() if k in ("scarf_wave", "scarf_lift", "katana", "slash", "eye", "scarf_len")})
         humanoid(c, pose, body=ROBE, extras=ex, rot=kw.get("rot", 0.0), leg_col=PANTS, head_col=INK)
@@ -365,10 +369,12 @@ def gen_player():
           "leg_f": (60, -110), "leg_b": (-30, -100)}, "land_0", scarf_wave=0.0, scarf_lift=-1)
 
     # Dash: horizontal, low, scarf streaming straight back
-    for i in range(3):
+    # The dash is the attack: katana drawn forward, slash arc on the strike frame (1, "Dash Slash" event) and after it.
+    dash_kat = [(112, None), (98, (21, 14, 19, 25, 135)), (92, (21, 14, 19, 45, 150))]
+    for i, (kat, sl) in enumerate(dash_kat):
         draw({"hip": (-1 + i * 0.3, 13.0), "lean": 55, "arm_f": (95, 10), "arm_b": (-60, 20),
               "leg_f": (35, -60), "leg_b": (-70, -20)}, f"dash_{i}", scarf_wave=i * 2.0, scarf_lift=1.0,
-             scarf_len=1.35)
+             scarf_len=1.35, katana=kat, slash=sl)
 
     # Wall slide: back to the wall (wall is at -x side in sprite space => sprite faces away)
     for i in range(2):

@@ -62,6 +62,9 @@ namespace Shade.EditorTools
         // Frame index (within attack) where the slash connects, and the action name sent to gameplay.
         private const int SlashFrame = 2;
         private const string SlashAction = "Katana Slash";
+        // Dash is an attack: the strike frame of the dash clip raises "Dash Slash".
+        private const int DashSlashFrame = 1;
+        private const string DashSlashAction = "Dash Slash";
 
         static AnimatorBuilder()
         {
@@ -123,6 +126,11 @@ namespace Shade.EditorTools
                     events = new[]
                     {
                         new AnimationEvent { time = SlashFrame / info.Fps, functionName = "OnActionEvent", stringParameter = SlashAction }
+                    };
+                else if (character == "Player" && anim == "dash")
+                    events = new[]
+                    {
+                        new AnimationEvent { time = DashSlashFrame / info.Fps, functionName = "OnActionEvent", stringParameter = DashSlashAction }
                     };
                 AnimationUtility.SetAnimationEvents(clip, events);
                 EditorUtility.SetDirty(clip);

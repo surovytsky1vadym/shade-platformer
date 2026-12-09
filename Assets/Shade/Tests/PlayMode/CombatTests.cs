@@ -179,7 +179,7 @@ namespace Shade.Tests
         // ---- Katana: one hit, front armor ----------------------------------------------------
 
         [UnityTest]
-        public IEnumerator Slash_FromFront_IsBlockedByArmor_AndPushesPlayerBack()
+        public IEnumerator Slash_FromFront_IsBlockedByArmor_AndCostsAHeart()
         {
             var (p, input) = OnGround();
             var combat = p.gameObject.AddComponent<PlayerCombat>();
@@ -195,7 +195,9 @@ namespace Shade.Tests
             Assert.AreEqual(armored.Health.Max, armored.Health.Current);
             Assert.AreEqual(1, blocked);
             Assert.AreEqual(0, killed);
-            Assert.That(p.Body.linearVelocity.x, Is.LessThan(-1f), "player is pushed back, away from the enemy");
+            Assert.AreEqual(p.Health.Max - 1, p.Health.Current, "the armored front costs the player exactly one heart");
+            Assert.AreEqual("Hurt", p.StateName);
+            Assert.That(p.Body.linearVelocity.x, Is.LessThan(-1f), "player is knocked back, away from the enemy");
         }
 
         [UnityTest]
@@ -269,6 +271,120 @@ namespace Shade.Tests
             Assert.IsFalse(p.Sensor.Grounded);
             yield return Swing(p, input, combat);
             Assert.IsTrue(plain.IsDead, "air slash reaches the enemy");
+        }
+
+        // ---- Dash is the attack ----------------------------------------------------------------
+
+        private (PlayerController, ScriptedInput, PlayerCombat) DashWorld()
+        {
+            var (p, input) = OnGround();
+            var combat = p.gameObject.AddComponent<PlayerCombat>();
+            p.gameObject.AddComponent<PlayerContactSensor>();
+            p.gameObject.AddComponent<PlayerReactions>();
+            return (p, input, combat);
+        }
+
+        [UnityTest]
+        public IEnumerator Dash_ThroughToad_KillsIt_WithoutContactDamage()
+        {
+            var (p, input, combat) = DashWorld();
+            PatrolEnemy toad = EnemyAt(2.5f, -1, armored: false);
+            int killed = 0;
+            combat.EnemyKilled += _ => killed++;
+            yield return Seconds(0.3f);
+
+            input.PressDash();
+            yield return Seconds(0.4f);
+            Assert.IsTrue(toad.IsDead, "the dash slashes what it sweeps through");
+            Assert.AreEqual(1, killed, "resolved once per dash");
+            Assert.AreEqual(p.Health.Max, p.Health.Current, "no contact damage from a killed enemy");
+            Assert.IsFalse(p.IsInvulnerable);
+        }
+
+        [UnityTest]
+        public IEnumerator Dash_IntoArmoredFront_CostsExactlyOneHeart_EnemyAlive()
+        {
+            var (p, input, combat) = DashWorld();
+            PatrolEnemy armored = EnemyAt(2.5f, -1, armored: true); // faces the player
+            int blocked = 0, killed = 0;
+            combat.SlashBlocked += _ => blocked++;
+            combat.EnemyKilled += _ => killed++;
+            yield return Seconds(0.3f);
+
+            input.PressDash();
+            yield return Seconds(0.2f);
+            Assert.AreNotEqual("Dash", p.StateName, "the clang interrupts the dash");
+            yield return Seconds(0.6f);
+            Assert.IsFalse(armored.IsDead);
+            Assert.AreEqual(armored.Health.Max, armored.Health.Current);
+            Assert.AreEqual(1, blocked);
+            Assert.AreEqual(0, killed);
+            Assert.AreEqual(p.Health.Max - 1, p.Health.Current, "exactly one heart: block and contact are not counted twice");
+        }
+
+        [UnityTest]
+        public IEnumerator Dash_IntoArmoredFront_OnLastHeart_Dies()
+        {
+            var (p, input, combat) = DashWorld();
+            EnemyAt(2.5f, -1, armored: true);
+            yield return Seconds(0.3f);
+            p.Health.TakeDamage(2, Vector2.zero);
+            yield return Seconds(p.Config.hurtDuration + p.Config.invulnerabilityTime + 0.1f);
+            Assert.AreEqual(1, p.Health.Current);
+
+            input.PressDash();
+            yield return Seconds(0.3f);
+            Assert.IsTrue(p.IsDead);
+            Assert.AreEqual("Death", p.StateName);
+        }
+
+        [UnityTest]
+        public IEnumerator Dash_IntoArmoredBack_KillsIt()
+        {
+            var (p, input, combat) = DashWorld();
+            PatrolEnemy armored = EnemyAt(2.5f, 1, armored: true); // faces away from the player
+            yield return Seconds(0.3f);
+
+            input.PressDash();
+            yield return Seconds(0.4f);
+            Assert.IsTrue(armored.IsDead);
+            Assert.AreEqual(p.Health.Max, p.Health.Current);
+        }
+
+        [UnityTest]
+        public IEnumerator EachDash_LogsDashSlashExactlyOnce()
+        {
+            var (p, input, combat) = DashWorld();
+            yield return Seconds(0.3f);
+            for (int i = 0; i < 2; i++)
+            {
+                input.PressDash();
+                yield return new WaitForFixedUpdate();
+                yield return new WaitForFixedUpdate();
+                Assert.AreEqual("Dash", p.StateName);
+                LogAssert.Expect(LogType.Log, "[Action] Dash Slash");
+                combat.OnActionEvent("Dash Slash"); // what the clip's animation event does
+                combat.OnActionEvent("Dash Slash");
+                yield return Seconds(p.Config.dashDuration + p.Config.dashHangTime + p.Config.dashCooldown + 0.3f);
+                p.CanDash = true;
+            }
+            combat.OnActionEvent("Dash Slash"); // outside a dash: ignored, no log
+        }
+
+        [UnityTest]
+        public IEnumerator Dash_SlashesEnemyOnlyOncePerDash_EvenWithTwoColliders()
+        {
+            var (p, input, combat) = DashWorld();
+            PatrolEnemy armored = EnemyAt(2.5f, 1, armored: false);
+            var second = armored.gameObject.AddComponent<BoxCollider2D>();
+            second.size = new Vector2(0.5f, 0.5f);
+            second.offset = new Vector2(0f, 0.6f);
+            int killed = 0;
+            combat.EnemyKilled += _ => killed++;
+            yield return Seconds(0.3f);
+            input.PressDash();
+            yield return Seconds(0.4f);
+            Assert.AreEqual(1, killed);
         }
 
         [UnityTest]

@@ -234,6 +234,23 @@ namespace Shade.Tests
         private GameObject _spawned;
 
         [UnityTest]
+        public IEnumerator Prefab_DashAnimationEvent_LogsDashSlashOnce()
+        {
+            var p = SpawnPlayerPrefab(out Animator anim);
+            var key = p.GetComponent<KeyboardInputSource>();
+            yield return Seconds(0.4f);
+            for (int i = 0; i < 3; i++) yield return null;
+
+            LogAssert.Expect(LogType.Log, "[Action] Dash Slash"); // exactly one, from the dash clip's Animation Event
+            typeof(PlayerInputSource).GetProperty("LastDashPressTime").GetSetMethod(true).Invoke(key, new object[] { Time.time });
+            yield return new WaitForFixedUpdate();
+            Assert.AreEqual("Dash", p.StateName);
+            for (int i = 0; i < 6; i++) yield return null;
+            Assert.IsTrue(anim.GetCurrentAnimatorStateInfo(0).IsName("Dash"), "animator plays Dash");
+            yield return Seconds(0.5f);
+        }
+
+        [UnityTest]
         public IEnumerator Prefab_AttackAnimationEvent_LogsOnce_AndAnimatorFollowsState()
         {
             var p = SpawnPlayerPrefab(out Animator anim);

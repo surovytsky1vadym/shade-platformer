@@ -61,18 +61,18 @@
 |---|---|---|
 | Grounded | немає землі | Air (стартує coyote) |
 | Grounded | буферизований стрибок | Air (Jump Ground) |
-| Grounded / Air / WallSlide | Shift + `CanDash` + cooldown | Dash |
+| Grounded / Air / WallSlide | Shift + `CanDash` + cooldown | Dash (це й удар: `PlayerCombat` у кожному `FixedUpdate` рубає бокс ривка, ворог раз за ривок; Animation Event `Dash Slash` лише логує; броня спереду → `TryHurt` −1 серце → Hurt/Death перериває ривок) |
 | Air | приземлився, vy ≤ 0 | Grounded |
 | Air | падає й тисне в стіну | WallSlide |
 | Air | стрибок і coyote → ground jump; стіна або wall-coyote → wall jump; `CanDoubleJump` → double | Air |
 | Dash | 0.15 с + зависання 0.04 с або стіна | Air / Grounded (dash-jump скасовує в стрибок) |
 | будь-який | ворог (не invulnerable): `Health` −1 серце, ще є серця | Hurt → через 0.35 с Air/Grounded |
 | будь-який | серця закінчились (`Health.Died`) або небезпека (`Health.Kill`) | Death → через 1.1 с `RespawnSystem.RequestRespawn()` (екран смерті, див. нижче), повні серця |
-| Grounded / Air | J | Attack → через 0.38 с назад; після самого удару Shift скасовує в Dash |
+| Grounded / Air | J (альтернатива) | Attack → через 0.38 с назад; після самого удару Shift скасовує в Dash |
 
 ### Health і бій
 - **`Health`** (`Scripts/Core`) — лише число й події, жодних знань про стани. `PlayerController` (3 серця з `PlayerMovementConfig.maxHearts`) і `BaseEnemy` (`EnemyConfig.maxHealth`, за замовчуванням 1) підписуються: `Damaged` → Hurt (якщо живий), `Died` → Death. `LevelHud` і VFX читають ті самі події/значення.
-- **Удар катаною:** `PlayerCombat` на Animation Event б'є боксом перед гравцем і викликає `BaseEnemy.TakeHit(from)` → `SlashResult { Ignored, Blocked, Damaged, Killed }`. `EnemyConfig.frontArmored` + гравець з того боку, куди дивиться ворог → `Blocked` (без шкоди, `PlayerController.PushBack`). Події `EnemyKilled` / `SlashBlocked` слухає `CombatFx` (hit-stop, іскри, спалах, тряска).
+- **Удар катаною:** `PlayerCombat` на Animation Event б'є боксом перед гравцем і викликає `BaseEnemy.TakeHit(from)` → `SlashResult { Ignored, Blocked, Damaged, Killed }`. `EnemyConfig.frontArmored` + гравець з того боку, куди дивиться ворог → `Blocked`: ворог не ушкоджений, гравець втрачає 1 серце (`PlayerController.TryHurt`; якщо невразливий — `PushBack`/`Knockback`). Ривок теж б'є: бокс `dashBoxCenter/Size`, `HashSet` ворогів на один ривок (`PlayerDashState.DashId`), під час ривка `PlayerReactions` ігнорує контактну шкоду (її замінює результат удару). Тест: Animation Event `Dash Slash` логує `[Action] Dash Slash` один раз за ривок (`ActionFired`). Події `EnemyKilled` / `SlashBlocked` слухає `CombatFx` (hit-stop, іскри, спалах, тряска).
 
 ### Екран смерті
 - Death-стан після `deathDuration` викликає `RespawnSystem.RequestRespawn()`. Якщо `deathScreenEnabled` (його вмикає `LevelBuilder`), система один раз піднімає `DeathScreenRequested` і чекає вибору (`AwaitingConfirmation`), інакше респавнить одразу (так працюють тести). Падіння нижче `killY` теж іде через `Die()` → Death → екран.

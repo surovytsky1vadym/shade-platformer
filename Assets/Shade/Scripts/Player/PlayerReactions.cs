@@ -20,6 +20,7 @@ namespace Shade.Player
             var sensor = GetComponent<PlayerContactSensor>();
             sensor.EnemyTouched += enemy =>
             {
+                if (_player.StateName == "Dash") return; // the dash is an attack: PlayerCombat resolves the enemy (kill, or one heart on an armored front)
                 var e = enemy.GetComponent<Enemies.BaseEnemy>();
                 _player.TryHurt(enemy.bounds.center, e != null ? e.Config.contactDamage : 1);
             };

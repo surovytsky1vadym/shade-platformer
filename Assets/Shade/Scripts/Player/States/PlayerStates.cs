@@ -127,11 +127,17 @@ namespace Shade.Player
         }
     }
 
-    /// <summary>Fixed-speed horizontal burst with no gravity. Can be cancelled into a ground jump (dash-jump).</summary>
+    /// <summary>Fixed-speed horizontal burst with no gravity; slashes what it sweeps through (see PlayerCombat). Can be cancelled into a ground jump (dash-jump).</summary>
     public class PlayerDashState : PlayerState
     {
         private int _dir;
         private bool _hanging;
+        private static int _counter;
+
+        /// <summary>Identifies the current dash (PlayerCombat resets its per-dash enemy set when it changes).</summary>
+        public int DashId { get; private set; }
+        /// <summary>True once the "Dash Slash" event of this dash was handled (guards "exactly once per dash").</summary>
+        public bool ActionFired { get; set; }
 
         public PlayerDashState(PlayerController owner) : base(owner) { }
 
@@ -143,6 +149,8 @@ namespace Shade.Player
             _dir = Mathf.Abs(Owner.MoveInput) > 0.1f ? (int)Mathf.Sign(Owner.MoveInput) : Owner.Facing;
             Owner.SetFacing(_dir);
             _hanging = false;
+            ActionFired = false;
+            DashId = ++_counter;
             Body.gravityScale = 0f;
             Body.linearVelocity = new Vector2(_dir * Config.dashSpeed, 0f);
             Owner.NotifyDashed();
