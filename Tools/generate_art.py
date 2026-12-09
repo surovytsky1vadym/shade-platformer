@@ -633,7 +633,7 @@ PAPER_NOISE = (24, 21, 38, 236)
 UI_RED = (176, 40, 50, 255)
 UI_GOLD = (200, 160, 84, 255)
 HANKO_RED = (196, 40, 48, 255)
-KANJI_FONT = os.environ.get("SHADE_KANJI_FONT", "/private/tmp/claude-501/fonts/NotoSerifJP.ttf")
+KANJI_GLYPH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "art_src", "kanji_kage.png")
 
 
 def gen_ui():
@@ -676,25 +676,25 @@ def gen_ui():
         kp[x, y] = (0, 0, 0, 0)
     k.save(out("UI/keycap.png"))
 
-    # Brush-stroke underline 192x14: heavy start, dry ragged tail
+    # Brush-stroke underline 192x14: heavy start, clean tapering tail (no dry-brush noise)
     w, h = 192, 14
     b = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     bp = b.load()
     for x in range(w):
         t = x / (w - 1)
         thick = 3.0 + 8.0 * math.sin(math.pi * min(1.0, t * 1.15)) ** 0.7
-        if t > 0.8:
-            thick *= 1.0 - (t - 0.8) * 3.2
-        thick = max(1.0, thick)
+        if t > 0.72:
+            thick *= ((1.0 - t) / 0.28) ** 0.9  # smooth taper to a point
+        if x >= w - 3:
+            continue  # leave the very end empty so the tip never ends in a stray pixel
+        thick = max(1.5, thick)
         cy = 6.5 + math.sin(t * 5.0) * 0.8 - t * 1.2
         for y in range(h):
             d = y - cy
             if abs(d) <= thick / 2:
-                dry = t > 0.62 and rnd.random() < (t - 0.55) * 1.1 and abs(d) > thick * 0.2
-                if not dry:
-                    bp[x, y] = (150, 28, 40, 255) if d < -thick * 0.15 and False else (UI_RED if d >= -thick * 0.2 else (222, 70, 72, 255))
-                    if d > thick * 0.28:
-                        bp[x, y] = (134, 24, 36, 255)
+                bp[x, y] = UI_RED if d >= -thick * 0.2 else (222, 70, 72, 255)
+                if d > thick * 0.28:
+                    bp[x, y] = (134, 24, 36, 255)
     b.save(out("UI/brush.png"))
 
     # Hanko seal with the kanji for "shadow"
@@ -712,15 +712,7 @@ def gen_ui():
         for (x, y) in ((i, 3), (i, size - 4), (3, i), (size - 4, i)):
             sp[x, y] = (236, 214, 190, 255)
     try:
-        from PIL import ImageFont
-        font = ImageFont.truetype(KANJI_FONT, 120)
-        try:
-            font.set_variation_by_axes([900])
-        except Exception:
-            pass
-        big = Image.new("L", (240, 240), 0)
-        ImageDraw.Draw(big).text((120, 124), "\u5f71", font=font, fill=255, anchor="mm")
-        glyph = big.crop(big.getbbox())
+        glyph = Image.open(KANJI_GLYPH).convert("L")  # rasterised 影 (Noto Serif JP Black, OFL), see Tools/art_src
         gw, gh = glyph.size
         scale = 28.0 / max(gw, gh)
         glyph = glyph.resize((max(1, round(gw * scale)), max(1, round(gh * scale))), Image.BOX)
@@ -730,7 +722,7 @@ def gen_ui():
             for x in range(glyph.width):
                 if gl[x, y] > 110:
                     sp[gx + x, gy + y] = (240, 226, 204, 255)
-    except Exception as exc:  # font missing: keep a plain seal
+    except OSError as exc:  # glyph file missing: keep a plain seal
         print("hanko kanji skipped:", exc)
     for _ in range(26):  # worn ink: a few dropped pixels near the edge
         x, y = rnd.randrange(size), rnd.randrange(size)
