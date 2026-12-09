@@ -215,6 +215,23 @@ namespace Shade.Tests
         }
 
         [UnityTest]
+        public IEnumerator Slash_OnEnemyWithTwoColliders_BlocksOnlyOncePerSwing()
+        {
+            var (p, input) = OnGround();
+            var combat = p.gameObject.AddComponent<PlayerCombat>();
+            PatrolEnemy armored = EnemyAt(1.2f, -1, armored: true);
+            var second = armored.gameObject.AddComponent<BoxCollider2D>();
+            second.size = new Vector2(0.5f, 0.5f);
+            second.offset = new Vector2(0f, 0.6f);
+            int blocked = 0;
+            combat.SlashBlocked += _ => blocked++;
+            yield return Seconds(0.3f);
+
+            yield return Swing(p, input, combat);
+            Assert.AreEqual(1, blocked);
+        }
+
+        [UnityTest]
         public IEnumerator Slash_Kills_NonArmoredEnemy_FromTheFront_InOneHit()
         {
             var (p, input) = OnGround();

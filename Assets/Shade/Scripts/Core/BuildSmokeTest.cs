@@ -51,7 +51,7 @@ namespace Shade.Core
                     yield return new WaitForSecondsRealtime(0.4f);
                     flow.Resume();
                     yield return new WaitForSecondsRealtime(0.3f);
-                    Shade.Player.PlayerController.Active?.Die(); // death screen after the death animation
+                    if (Shade.Player.PlayerController.Active != null) Shade.Player.PlayerController.Active.Die(); // death screen after the death animation
                     yield return new WaitForSecondsRealtime(2.0f);
                     ScreenCapture.CaptureScreenshot(Path.Combine(_dir, $"{s}_{name}_death.png"));
                     yield return new WaitForSecondsRealtime(0.4f);

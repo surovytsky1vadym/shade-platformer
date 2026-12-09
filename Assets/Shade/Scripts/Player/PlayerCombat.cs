@@ -18,6 +18,7 @@ namespace Shade.Player
         public const string SlashAction = "Katana Slash";
 
         private readonly System.Collections.Generic.List<Collider2D> _hits = new System.Collections.Generic.List<Collider2D>(8);
+        private readonly System.Collections.Generic.HashSet<BaseEnemy> _struck = new System.Collections.Generic.HashSet<BaseEnemy>();
         private PlayerController _player;
 
         /// <summary>An enemy died from this slash.</summary>
@@ -49,10 +50,11 @@ namespace Shade.Player
             Physics2D.OverlapBox(center, c.attackBoxSize, 0f, filter, _hits);
             Vector2 from = _player.transform.position;
             bool blocked = false;
+            _struck.Clear(); // an enemy with several colliders is hit once per swing
             foreach (Collider2D hit in _hits)
             {
                 var enemy = hit.GetComponent<BaseEnemy>();
-                if (enemy == null || enemy.IsDead) continue;
+                if (enemy == null || enemy.IsDead || !_struck.Add(enemy)) continue;
                 switch (enemy.TakeHit(from))
                 {
                     case SlashResult.Killed: EnemyKilled?.Invoke(enemy); break;

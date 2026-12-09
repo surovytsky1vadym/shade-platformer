@@ -18,6 +18,16 @@ namespace Shade.UI
         public static readonly Color Gold = new Color32(224, 184, 96, 255);
 
         private static Font _font;
+        private static bool _hooked;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            _font = null;
+            if (_hooked) { Font.textureRebuilt -= OnFontRebuilt; _hooked = false; }
+        }
+
+        private static void OnFontRebuilt(Font f) { if (f == _font) MakePixelCrisp(f); }
         public static Font Font
         {
             get
@@ -26,7 +36,7 @@ namespace Shade.UI
                 UiTheme theme = UiTheme.Instance;
                 _font = theme != null && theme.font != null ? theme.font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
                 MakePixelCrisp(_font);
-                Font.textureRebuilt += f => { if (f == _font) MakePixelCrisp(f); };
+                if (!_hooked) { Font.textureRebuilt += OnFontRebuilt; _hooked = true; }
                 return _font;
             }
         }

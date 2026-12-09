@@ -113,6 +113,7 @@ namespace Shade.Audio
         {
             Instance = this;
             _bank = Resources.Load<SoundBank>("SoundBank");
+            if (_bank != null) _bank.ResetRuntimeState();
             if (_bank == null) Debug.LogWarning("[Shade] SoundBank asset is missing (Resources/SoundBank): the game will be silent.");
             for (int i = 0; i < PoolSize; i++) _pool[i] = NewSource("Sfx" + i);
             SceneManager.sceneLoaded += OnSceneLoaded;
