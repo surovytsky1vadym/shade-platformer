@@ -240,6 +240,7 @@ namespace Shade.Enemies
             {
                 case Phase.Windup:
                 {
+                    if (Owner.Target == null) { Owner.ReturnToDefault(); break; }
                     Vector2 d = Owner.ToTarget;
                     Owner.SetFacing(d.x >= 0f ? 1 : -1);
                     Body.linearVelocity = Vector2.MoveTowards(Body.linearVelocity, -d.normalized * 1.2f, 20f * dt);

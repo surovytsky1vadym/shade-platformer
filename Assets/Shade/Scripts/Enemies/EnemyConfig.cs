@@ -30,6 +30,10 @@ namespace Shade.Enemies
         public float jumpMaxDistance = 5f;
         public float jumpCooldown = 1.1f;
 
+        [Header("Physics")]
+        [Tooltip("Rigidbody gravity scale for ground enemies (and flyers once dead).")]
+        public float gravityScale = 3f;
+
         [Header("Flying")]
         public float flySpeed = 3f;
         public float bobAmplitude = 0.35f;

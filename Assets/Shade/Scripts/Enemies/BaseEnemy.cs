@@ -50,7 +50,7 @@ namespace Shade.Enemies
             Sensor = new BodySensor(Collider, Layers.SolidMask);
             Body.freezeRotation = true;
             Body.interpolation = RigidbodyInterpolation2D.Interpolate;
-            Body.gravityScale = UsesGravity ? 3f : 0f;
+            Body.gravityScale = UsesGravity ? config.gravityScale : 0f;
             SpawnPosition = transform.position;
 
             _hurtState = new EnemyHurtState(this);
@@ -108,7 +108,7 @@ namespace Shade.Enemies
         }
 
         /// <summary>Lets flying enemies fall when they die.</summary>
-        internal void EnableGravity() => Body.gravityScale = 3f;
+        internal void EnableGravity() => Body.gravityScale = config.gravityScale;
 
         // ---- Environment ---------------------------------------------------------------------
 
