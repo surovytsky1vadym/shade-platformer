@@ -9,7 +9,16 @@ namespace Shade.EditorTools
         private const string ArtRoot = "Assets/Shade/Art/";
 
         /// <summary>Bump when the rules below change so Unity re-imports the art.</summary>
-        public override uint GetVersion() => 2;
+        public override uint GetVersion() => 3;
+
+        /// <summary>Pixel font: hinted raster keeps glyph edges crisp.</summary>
+        private void OnPreprocessAsset()
+        {
+            if (!assetPath.StartsWith("Assets/Shade/Fonts/") || !(assetImporter is TrueTypeFontImporter fi)) return;
+            fi.fontTextureCase = FontTextureCase.Dynamic;
+            fi.fontRenderingMode = FontRenderingMode.HintedRaster;
+            fi.includeFontData = true;
+        }
 
         private void OnPreprocessTexture()
         {
@@ -30,7 +39,13 @@ namespace Shade.EditorTools
             settings.wrapMode = TextureWrapMode.Clamp;
 
             string file = System.IO.Path.GetFileNameWithoutExtension(assetPath);
-            if (assetPath.Contains("/Characters/"))
+            if (assetPath.Contains("/Art/UI/"))
+            {
+                settings.spritePixelsPerUnit = 100f / 3f; // 1 sprite pixel = 3 canvas units at the 1920x1080 reference
+                if (file == "panel") settings.spriteBorder = new Vector4(14, 14, 14, 14);
+                else if (file == "keycap") settings.spriteBorder = new Vector4(6, 6, 6, 6);
+            }
+            else if (assetPath.Contains("/Characters/"))
             {
                 settings.spriteAlignment = (int)SpriteAlignment.Custom;
                 settings.spritePivot = new Vector2(0.5f, 2f / 48f); // feet

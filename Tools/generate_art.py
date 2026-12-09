@@ -25,7 +25,23 @@ SCARF_DARK = (150, 28, 40, 255)
 EYE = (232, 240, 255, 255)
 STEEL = (196, 206, 224, 255)
 SLASH = (240, 246, 255, 255)
-ENEMY = (26, 20, 26, 255)
+ENEMY = (40, 22, 30, 255)
+ROBE = (30, 38, 74, 255)
+ROBE_HI = (52, 64, 112, 255)
+PANTS = (18, 18, 32, 255)
+OBI = (132, 34, 46, 255)
+RIM_PLAYER = (150, 176, 232, 255)
+RIM_ENEMY = (190, 62, 52, 255)
+STRAW = (190, 158, 98, 255)
+STRAW_DARK = (132, 104, 62, 255)
+STRAW_LINE = (96, 72, 44, 255)
+SAYA = (58, 46, 78, 255)
+SAYA_HI = (110, 98, 140, 255)
+GOLD = (218, 176, 84, 255)
+TSUKA = (150, 36, 48, 255)
+IRON = (132, 140, 160, 255)
+IRON_HI = (206, 214, 232, 255)
+EYE_COLORS = {(255, 138, 42), (255, 70, 50), (190, 255, 90), (255, 220, 80)}
 ENEMY_EYE = (255, 138, 42, 255)
 BOAR_EYE = (255, 70, 50, 255)
 TOAD_EYE = (190, 255, 90, 255)
@@ -111,7 +127,7 @@ def polar(origin, length, deg_from_down):
 # ---- Humanoid rig -------------------------------------------------------------------------
 
 def humanoid(c, pose, *, body=INK, limb=3.6, torso_len=11.0, head_r=4.6, cx=24.0, rot=0.0,
-             scale=1.0, extras=None):
+             scale=1.0, extras=None, leg_col=None, head_col=None):
     """
     pose keys: hip (x,y), lean (deg, + = forward), arm_f/arm_b = (shoulder_deg, elbow_deg),
     leg_f/leg_b = (hip_deg, knee_deg). Angles from straight down; elbow/knee are relative.
@@ -154,20 +170,23 @@ def humanoid(c, pose, *, body=INK, limb=3.6, torso_len=11.0, head_r=4.6, cx=24.0
     if extras and "behind" in extras:
         extras["behind"](c, {k: R(v) for k, v in pts.items()})
     shade = tuple(max(0, v - 6) for v in body[:3]) + (255,)
+    lcol = leg_col or body
+    lshade = tuple(max(0, v - 6) for v in lcol[:3]) + (255,)
+    hcol = head_col or body
     for key, knee, foot in legs:
         if key == "leg_b":
-            c.line(R(hip), R(knee), limb * scale, shade)
-            c.line(R(knee), R(foot), limb * scale, shade)
+            c.line(R(hip), R(knee), limb * scale, lshade)
+            c.line(R(knee), R(foot), limb * scale, lshade)
     for key, elbow, hand in arms:
         if key == "arm_b":
             c.line(R(shoulder), R(elbow), limb * 0.9 * scale, shade)
             c.line(R(elbow), R(hand), limb * 0.9 * scale, shade)
     c.line(R(hip), R(top), (limb + 2.4) * scale, body)
-    c.circle(R(head), head_r * scale, body)
+    c.circle(R(head), head_r * scale, hcol)
     for key, knee, foot in legs:
         if key == "leg_f":
-            c.line(R(hip), R(knee), limb * scale, body)
-            c.line(R(knee), R(foot), limb * scale, body)
+            c.line(R(hip), R(knee), limb * scale, lcol)
+            c.line(R(knee), R(foot), limb * scale, lcol)
     for key, elbow, hand in arms:
         if key == "arm_f":
             c.line(R(shoulder), R(elbow), limb * 0.9 * scale, body)
@@ -177,13 +196,44 @@ def humanoid(c, pose, *, body=INK, limb=3.6, torso_len=11.0, head_r=4.6, cx=24.0
     return {k: R(v) for k, v in pts.items()}
 
 
-def ninja_extras(scarf_wave=0.0, scarf_lift=0.0, katana=None, slash=None, eye=True, scarf_len=1.0):
+def rim(img, color, halo_eyes=True):
+    """1px outer outline in `color` (readability against dark backgrounds) + soft glow around bright eyes."""
+    w, h = img.size
+    src = img.copy().load()
+    px = img.load()
+    if halo_eyes:
+        for y in range(h):
+            for x in range(w):
+                r, g, b, a = src[x, y]
+                if a and (r, g, b) in EYE_COLORS:
+                    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                        nx, ny = x + dx, y + dy
+                        if 0 <= nx < w and 0 <= ny < h and src[nx, ny][3] and tuple(src[nx, ny][:3]) not in EYE_COLORS:
+                            q = px[nx, ny]
+                            px[nx, ny] = tuple(int(q[i] * 0.45 + (r, g, b)[i] * 0.55) for i in range(3)) + (255,)
+    for y in range(h):
+        for x in range(w):
+            if src[x, y][3]:
+                continue
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nx, ny = x + dx, y + dy
+                if 0 <= nx < w and 0 <= ny < h and src[nx, ny][3]:
+                    # lit from above: brighter on top edges, dimmer underneath
+                    k = 1.0 if dy <= 0 else 0.62
+                    px[x, y] = tuple(int(v * k) for v in color[:3]) + (255,)
+                    break
+    return img
+
+
+def tilt_pts(pts, center, deg):
+    return rotate_pts(pts, center, deg)
+
+
+def ninja_extras(scarf_wave=0.0, scarf_lift=0.0, katana=None, slash=None, eye=True, scarf_len=1.0, lean=0.0, rot=0.0):
+    tilt = rot - lean * 0.6  # head/hat rotation (deg, CCW positive)
+
     def behind(c, j):
-        # scabbard on the back
         n = j["neck"]
-        h = j["hip"]
-        c.line((n[0] - 3.2, n[1] + 1.5), (h[0] - 5.5, h[1] - 3.5), 1.4, (40, 36, 52, 255))
-        # scarf tails trail behind (to -x)
         base = (n[0] - 1.0, n[1] + 0.8)
         pts = [base]
         for i in range(1, 6):
@@ -198,25 +248,67 @@ def ninja_extras(scarf_wave=0.0, scarf_lift=0.0, katana=None, slash=None, eye=Tr
 
     def front(c, j):
         hd = j["head"]
-        # scarf wrap around neck
         n = j["neck"]
+        h = j["hip"]
+        # --- robe: skirt flap + obi belt, oriented along the torso
+        tx, ty = n[0] - h[0], n[1] - h[1]
+        tl = math.hypot(tx, ty) or 1.0
+        d = (tx / tl, ty / tl)           # hip -> neck
+        pp = (-d[1], d[0])               # perpendicular
+        def at(a, b):
+            return (h[0] + d[0] * a + pp[0] * b, h[1] + d[1] * a + pp[1] * b)
+        c.poly([at(1.5, 3.4), at(1.5, -3.4), at(-5.0, -4.8), at(-5.5, 0.0), at(-5.0, 4.8)], ROBE)
+        c.line(at(-4.6, -4.4), at(-4.6, 4.4), 1.0, ROBE_HI)
+        c.line(at(1.0, -3.5), at(1.0, 3.5), 2.2, OBI)
+        # collar highlight
+        c.line(at(tl - 1.0, -2.8), at(tl - 4.5, 0.6), 1.0, ROBE_HI)
+        # --- scarf wrap
         c.line((n[0] - 2.2, n[1] + 0.6), (n[0] + 2.4, n[1] + 1.0), 2.4, SCARF)
+        # --- katana in its saya through the obi: handle forward, scabbard trailing back
+        sa = (h[0] + d[0] * 1.5, h[1] + d[1] * 1.5)
+        ang = rot - lean * 0.8
+        if katana is None:
+            hilt_end = polar(sa, 4.6, 100 + ang)
+            c.line(sa, hilt_end, 1.9, TSUKA)
+            c.line(polar(sa, -0.2, 100 + ang), polar(sa, 0.6, 100 + ang), 2.8, GOLD)  # tsuba
+            c.line(hilt_end, polar(hilt_end, 0.8, 100 + ang), 2.2, GOLD)
+        saya_end = polar(sa, 15.5, -72 + ang)
+        c.line(sa, saya_end, 2.0, SAYA)
+        c.line(polar(sa, 1.5, -72 + ang), polar(sa, 14.5, -72 + ang), 0.7, SAYA_HI)
+        c.line(polar(sa, 1.0, -72 + ang), polar(sa, 2.4, -72 + ang), 2.4, GOLD)  # koiguchi
+        c.line(polar(sa, 14.6, -72 + ang), saya_end, 2.2, GOLD)                 # kojiri
+        # --- eye under the hat brim
         if eye:
-            c.rect(hd[0] + 0.6, hd[1] + 0.3, hd[0] + 4.0, hd[1] + 1.4, EYE)
+            c.rect(hd[0] + 0.8, hd[1] - 0.3, hd[0] + 4.1, hd[1] + 0.9, EYE)
+        # --- kasa: wide straw cone hat (tilts with the head)
+        def H(x, y):
+            return rotate_pts([(hd[0] + x, hd[1] + y)], hd, tilt)[0]
+        cone = [H(-11.5, 1.2), H(-3, 5.4), H(0.6, 9.4), H(4.5, 5.2), H(11.5, 1.2), H(6, 2.6), H(-6, 2.6)]
+        c.poly(cone, STRAW)
+        c.poly([H(-11.5, 1.2), H(11.5, 1.2), H(6, 2.8), H(-6, 2.8)], STRAW_DARK)   # shaded underside of the brim
+        for x in (-6.0, -2.4, 1.2, 4.6):                                           # weave lines
+            c.line(H(0.6, 9.0), H(x * 1.45, 1.9), 0.5, STRAW_LINE)
+        c.line(H(-11.0, 1.3), H(11.0, 1.3), 0.7, STRAW_LINE)
+        c.line(H(0.6, 9.4), H(0.6, 8.2), 1.2, GOLD)                                # finial
+        c.line(H(3.2, 2.2), H(3.6, -4.4), 0.6, SCARF)                              # chin cord
+        # --- drawn blade + slash arc
         if katana is not None:
             hand = j["arm_f_hand"]
-            tip = polar(hand, 15.0, katana)
-            c.line(hand, tip, 1.3, STEEL)
+            tip = polar(hand, 17.0, katana)
+            c.line(polar(hand, -3.2, katana), hand, 1.9, TSUKA)
+            c.line(hand, tip, 1.7, STEEL)
+            c.line(polar(hand, 1.5, katana), polar(hand, 16.0, katana), 0.6, SLASH)
             guard = polar(hand, 1.2, katana)
-            c.line(polar(guard, 1.6, katana + 90), polar(guard, 1.6, katana - 90), 1.2, (80, 70, 60, 255))
+            c.line(polar(guard, 2.0, katana + 90), polar(guard, 2.0, katana - 90), 1.3, GOLD)
         if slash is not None:
             cx_, cy_, r, a0, a1 = slash
-            steps = 14
-            for i in range(steps):
-                t0 = a0 + (a1 - a0) * i / steps
-                t1 = a0 + (a1 - a0) * (i + 1) / steps
-                w = 1.0 + 2.6 * math.sin(math.pi * (i + 0.5) / steps)
-                c.line(polar((cx_, cy_), r, t0), polar((cx_, cy_), r, t1), w, SLASH)
+            steps = 16
+            for rr, col, wm in ((r + 1.8, (150, 184, 255, 255), 0.55), (r, SLASH, 1.0)):
+                for i in range(steps):
+                    t0 = a0 + (a1 - a0) * i / steps
+                    t1 = a0 + (a1 - a0) * (i + 1) / steps
+                    w = (1.0 + 3.0 * math.sin(math.pi * (i + 0.5) / steps)) * wm
+                    c.line(polar((cx_, cy_), rr, t0), polar((cx_, cy_), rr, t1), w, col)
 
     return {"behind": behind, "front": front}
 
@@ -236,9 +328,10 @@ def gen_player():
 
     def draw(pose, name, **kw):
         c = frame48()
-        ex = ninja_extras(**{k: v for k, v in kw.items() if k in ("scarf_wave", "scarf_lift", "katana", "slash", "eye", "scarf_len")})
-        humanoid(c, pose, extras=ex, rot=kw.get("rot", 0.0))
-        save(c.finish(), P + name + ".png")
+        ex = ninja_extras(lean=pose.get("lean", 0.0), rot=kw.get("rot", 0.0),
+                          **{k: v for k, v in kw.items() if k in ("scarf_wave", "scarf_lift", "katana", "slash", "eye", "scarf_len")})
+        humanoid(c, pose, body=ROBE, extras=ex, rot=kw.get("rot", 0.0), leg_col=PANTS, head_col=INK)
+        save(rim(c.finish(), RIM_PLAYER), P + name + ".png")
 
     # Idle: breathing, scarf drifting
     for i in range(4):
@@ -321,7 +414,7 @@ def gen_player():
 
 # ---- Enemies ------------------------------------------------------------------------------
 
-def ashigaru_extras(eye_color=ENEMY_EYE, spear=True, spear_angle=160, eye=True):
+def ashigaru_extras(eye_color=ENEMY_EYE, spear=True, spear_angle=160, eye=True, shield=True):
     def behind(c, j):
         if spear:
             hand = j["arm_b_hand"]
@@ -337,6 +430,21 @@ def ashigaru_extras(eye_color=ENEMY_EYE, spear=True, spear_angle=160, eye=True):
         c.poly([(hd[0] - 8, hd[1] + 1.2), (hd[0] + 8, hd[1] + 1.2), (hd[0] + 0.5, hd[1] + 6.5)], HAT)
         if eye:
             c.rect(hd[0] + 1.0, hd[1] - 1.2, hd[0] + 3.6, hd[1] + 0.0, eye_color)
+        if shield:
+            n, h = j["neck"], j["hip"]
+            # lamellar chest bands
+            for k in range(3):
+                yy = h[1] + 3.0 + k * 3.0
+                c.line((n[0] - 3.0, yy), (n[0] + 3.0, yy), 0.9, (150, 70, 60, 255))
+            # big tate shield held in front: wood, iron rim, red mon
+            sx, sy = n[0] + 7.0, (n[1] + h[1]) * 0.5 - 0.5
+            c.rect(sx - 3.4, sy - 9.4, sx + 3.4, sy + 9.4, IRON)
+            c.rect(sx - 2.4, sy - 8.4, sx + 2.4, sy + 8.4, (96, 62, 42, 255))
+            c.rect(sx - 2.4, sy - 8.4, sx - 1.2, sy + 8.4, (132, 92, 62, 255))
+            c.circle((sx + 0.3, sy), 1.9, TORII)
+            c.rect(sx - 0.3, sy - 0.3, sx + 0.9, sy + 0.9, BONE)
+            for yy in (sy - 7.2, sy + 7.2):
+                c.rect(sx - 0.4, yy - 0.5, sx + 1.0, yy + 0.5, IRON_HI)
 
     return {"behind": behind, "front": front}
 
@@ -348,7 +456,7 @@ def gen_patrol():
         c = frame48()
         humanoid(c, pose, body=ENEMY, limb=4.0, torso_len=11.5, head_r=4.2,
                  extras=ashigaru_extras(**kw))
-        save(c.finish(), P + name + ".png")
+        save(rim(c.finish(), RIM_ENEMY), P + name + ".png")
 
     for i in range(6):
         t = i / 6 * math.tau
@@ -403,11 +511,22 @@ def gen_boar():
         hx, hy = rotate_pts([(cx + 14, body_y + 2.0 - crouch)], (cx, body_y), tilt)[0]
         c.circle((hx, hy), 5.0, ENEMY)
         c.poly([(hx + 2, hy + 1.5), (hx + 9, hy - 0.5), (hx + 9, hy - 4.0), (hx + 2, hy - 4.5)], ENEMY)
-        c.line((hx + 5, hy - 3.5), (hx + 8, hy + 1.5), 1.4, BONE)  # tusk
         c.poly([(hx - 3, hy + 3), (hx - 1, hy + 8), (hx + 1, hy + 3.5)], ENEMY)  # ear
+        # front armour: iron forehead + snout plate, cheek guard, red crest
+        c.poly([(hx - 4.5, hy + 3.2), (hx - 0.5, hy + 6.6), (hx + 5, hy + 5.2), (hx + 10.8, hy + 1.6),
+                (hx + 10.8, hy - 1.2), (hx + 3.5, hy - 0.2), (hx - 3.5, hy - 0.4)], IRON)
+        c.line((hx - 3.0, hy + 3.8), (hx + 4.5, hy + 5.0), 0.8, IRON_HI)
+        c.line((hx + 5, hy + 4.2), (hx + 10.2, hy + 1.6), 0.8, IRON_HI)
+        c.poly([(hx + 1.0, hy - 0.6), (hx + 6.0, hy - 0.8), (hx + 5.0, hy - 5.4), (hx + 0.5, hy - 4.6)], (92, 98, 116, 255))  # cheek
+        c.rect(hx + 8.2, hy - 1.0, hx + 10.8, hy + 1.6, IRON_HI)  # nose cap
+        c.poly([(hx - 1, hy + 6.2), (hx + 2, hy + 6.2), (hx + 0.5, hy + 10.5)], TORII)  # crest
+        for rx, ry in ((hx + 0.5, hy + 4.2), (hx + 4.0, hy + 3.4), (hx + 3.0, hy - 2.4)):
+            c.circle((rx, ry), 0.5, IRON_HI)
+        c.line((hx + 5.5, hy - 5.2), (hx + 8.5, hy - 1.0), 1.4, BONE)  # tusk below the plate
+        c.poly([(cx + 5, body_y - 2.5), (cx + 11.5, body_y + 4.2), (cx + 13, body_y + 1), (cx + 9, body_y - 3)], (92, 98, 116, 255))  # chest plate
         if eye:
             c.rect(hx + 0.5, hy + 0.5, hx + 3.0, hy + 2.0, BOAR_EYE)
-        save(c.finish(), P + name + ".png")
+        save(rim(c.finish(), RIM_ENEMY), P + name + ".png")
 
     for i in range(4):
         draw(f"walk_{i}", phase=i / 4 * math.tau, gallop=0.5)
@@ -448,7 +567,7 @@ def gen_toad():
             c.circle((cx + 7.5, top - 4.0), 1.3, TOAD_EYE)
         if mouth:
             c.line((cx + 4, base + h * 0.45), (cx + w - 0.5, base + h * 0.5), 1.0, (160, 40, 50, 255))
-        save(c.finish(), P + name + ".png")
+        save(rim(c.finish(), RIM_ENEMY), P + name + ".png")
 
     draw("idle_0")
     draw("idle_1", squash=0.12)
@@ -492,7 +611,7 @@ def gen_crow():
         c.poly(rotate_pts(wingf, (cx, cy), tilt), ENEMY)
         if eye:
             c.circle((hx + 1.0, hy + 0.8), 0.9, CROW_EYE)
-        save(c.finish(), P + name + ".png")
+        save(rim(c.finish(), RIM_ENEMY), P + name + ".png")
 
     for i, w in enumerate([60, 15, -40, 10]):
         draw(f"fly_{i}", wing=w)
@@ -504,6 +623,145 @@ def gen_crow():
     draw("hurt_1", wing=40, eye=False)
     for i in range(4):
         draw(f"death_{i}", wing=80 - i * 30, dead=i / 3.0, eye=False)
+
+
+
+# ---- UI ornaments (eastern pixel style) ------------------------------------------------------
+
+PAPER = (17, 15, 27, 236)
+PAPER_NOISE = (24, 21, 38, 236)
+UI_RED = (176, 40, 50, 255)
+UI_GOLD = (200, 160, 84, 255)
+HANKO_RED = (196, 40, 48, 255)
+KANJI_FONT = os.environ.get("SHADE_KANJI_FONT", "/private/tmp/claude-501/fonts/NotoSerifJP.ttf")
+
+
+def gen_ui():
+    rnd = random.Random(21)
+
+    # 9-slice scroll panel: red outer border, gold inner hairline, gold corner studs, paper texture
+    n = 48
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    px = img.load()
+    for y in range(n):
+        for x in range(n):
+            px[x, y] = PAPER_NOISE if rnd.random() < 0.05 else PAPER
+    for i in range(n):
+        for (x, y) in ((i, 0), (i, n - 1), (0, i), (n - 1, i)):
+            px[x, y] = UI_RED
+        for (x, y) in ((i, 4), (i, n - 5), (4, i), (n - 5, i)):
+            if 4 <= i <= n - 5:
+                px[x, y] = UI_GOLD[:3] + (190,)
+    for (x, y) in ((0, 0), (n - 1, 0), (0, n - 1), (n - 1, n - 1)):
+        px[x, y] = (0, 0, 0, 0)
+    for cx, cy in ((2, 2), (n - 3, 2), (2, n - 3), (n - 3, n - 3)):
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                px[cx + dx, cy + dy] = UI_GOLD
+        px[cx, cy] = UI_RED
+    img.save(out("UI/panel.png"))
+
+    # Key cap plate (9-slice, 16x16): bone face, dark outline, thick darker lower edge
+    k = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    kp = k.load()
+    for y in range(16):
+        for x in range(16):
+            if y >= 14 or x in (0, 15) or y == 0:
+                kp[x, y] = (22, 18, 28, 255)
+            elif y >= 11:
+                kp[x, y] = (122, 112, 100, 255)
+            else:
+                kp[x, y] = (226, 216, 192, 255) if y > 1 else (246, 238, 220, 255)
+    for (x, y) in ((0, 0), (15, 0)):
+        kp[x, y] = (0, 0, 0, 0)
+    k.save(out("UI/keycap.png"))
+
+    # Brush-stroke underline 192x14: heavy start, dry ragged tail
+    w, h = 192, 14
+    b = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    bp = b.load()
+    for x in range(w):
+        t = x / (w - 1)
+        thick = 3.0 + 8.0 * math.sin(math.pi * min(1.0, t * 1.15)) ** 0.7
+        if t > 0.8:
+            thick *= 1.0 - (t - 0.8) * 3.2
+        thick = max(1.0, thick)
+        cy = 6.5 + math.sin(t * 5.0) * 0.8 - t * 1.2
+        for y in range(h):
+            d = y - cy
+            if abs(d) <= thick / 2:
+                dry = t > 0.62 and rnd.random() < (t - 0.55) * 1.1 and abs(d) > thick * 0.2
+                if not dry:
+                    bp[x, y] = (150, 28, 40, 255) if d < -thick * 0.15 and False else (UI_RED if d >= -thick * 0.2 else (222, 70, 72, 255))
+                    if d > thick * 0.28:
+                        bp[x, y] = (134, 24, 36, 255)
+    b.save(out("UI/brush.png"))
+
+    # Hanko seal with the kanji for "shadow"
+    size = 44
+    seal = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    sp = seal.load()
+    for y in range(size):
+        for x in range(size):
+            e = min(x, y, size - 1 - x, size - 1 - y)
+            if e == 0 and (x in (0, size - 1)) and (y in (0, size - 1)):
+                continue
+            sp[x, y] = HANKO_RED
+    # inner border line
+    for i in range(3, size - 3):
+        for (x, y) in ((i, 3), (i, size - 4), (3, i), (size - 4, i)):
+            sp[x, y] = (236, 214, 190, 255)
+    try:
+        from PIL import ImageFont
+        font = ImageFont.truetype(KANJI_FONT, 120)
+        try:
+            font.set_variation_by_axes([900])
+        except Exception:
+            pass
+        big = Image.new("L", (240, 240), 0)
+        ImageDraw.Draw(big).text((120, 124), "\u5f71", font=font, fill=255, anchor="mm")
+        glyph = big.crop(big.getbbox())
+        gw, gh = glyph.size
+        scale = 28.0 / max(gw, gh)
+        glyph = glyph.resize((max(1, round(gw * scale)), max(1, round(gh * scale))), Image.BOX)
+        gx, gy = (size - glyph.width) // 2, (size - glyph.height) // 2
+        gl = glyph.load()
+        for y in range(glyph.height):
+            for x in range(glyph.width):
+                if gl[x, y] > 110:
+                    sp[gx + x, gy + y] = (240, 226, 204, 255)
+    except Exception as exc:  # font missing: keep a plain seal
+        print("hanko kanji skipped:", exc)
+    for _ in range(26):  # worn ink: a few dropped pixels near the edge
+        x, y = rnd.randrange(size), rnd.randrange(size)
+        if min(x, y, size - 1 - x, size - 1 - y) < 3:
+            sp[x, y] = (0, 0, 0, 0)
+    seal.save(out("UI/hanko.png"))
+
+    # Arrow (pointing right) with outline, and a small lantern icon
+    c = Canvas(20, 20)
+    c.poly([(2, 4), (11, 4), (11, 0.5), (19, 10), (11, 19.5), (11, 16), (2, 16)], (30, 24, 34, 255))
+    c.poly([(3.5, 6), (12.5, 6), (12.5, 3.2), (17, 10), (12.5, 16.8), (12.5, 14), (3.5, 14)], (240, 196, 110, 255))
+    save(c.finish(), "UI/arrow.png")
+    c = Canvas(16, 24)
+    c.line((8, 24), (8, 20), 0.8, (30, 24, 34, 255))
+    c.rect(3, 19, 13, 21, (30, 24, 34, 255))
+    c.ellipse((8, 11.5), 6.2, 7.5, (30, 24, 34, 255))
+    c.ellipse((8, 11.5), 5.0, 6.3, (230, 76, 52, 255))
+    c.ellipse((8, 11.5), 2.4, 3.6, (255, 220, 130, 255))
+    c.rect(3, 3, 13, 5, (30, 24, 34, 255))
+    save(c.finish(), "UI/lantern_icon.png")
+
+    # Menu selector: small gold diamond
+    c = Canvas(12, 12)
+    c.poly([(6, 0), (12, 6), (6, 12), (0, 6)], (30, 24, 34, 255))
+    c.poly([(6, 2), (10, 6), (6, 10), (2, 6)], UI_GOLD)
+    save(c.finish(), "UI/marker.png")
+
+    # Arrow-key glyphs for key caps (14x14, pointing right; rotated in UI)
+    c = Canvas(14, 14)
+    c.poly([(1, 5), (8, 5), (8, 2), (13, 7), (8, 12), (8, 9), (1, 9)], (28, 22, 34, 255))
+    save(c.finish(), "UI/keyarrow.png")
 
 
 # ---- World --------------------------------------------------------------------------------
@@ -755,6 +1013,7 @@ def main():
     gen_hazards()
     gen_props()
     gen_background()
+    gen_ui()
     count = sum(len(f) for _, _, f in os.walk(ROOT))
     print(f"Generated art into {os.path.normpath(ROOT)} ({count} files)")
 

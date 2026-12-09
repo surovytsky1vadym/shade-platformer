@@ -7,6 +7,7 @@ namespace Shade.Level
     public class SignHint : MonoBehaviour
     {
         public TextMesh text;
+        public TextMesh shadow; // optional dark copy behind the text
         public float showDistance = 4.5f;
         public float fadeSpeed = 5f;
 
@@ -21,6 +22,8 @@ namespace Shade.Level
             Color c = text.color;
             c.a = _alpha;
             text.color = c;
+            if (shadow != null) shadow.color = new Color(0f, 0f, 0f, c.a);
+            if (shadow != null && shadow.text != text.text) shadow.text = text.text;
         }
     }
 }

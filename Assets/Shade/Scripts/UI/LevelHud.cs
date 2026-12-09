@@ -30,9 +30,11 @@ namespace Shade.UI
         {
             RectTransform root = UiFactory.CreateRect("Hud", canvas, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -24f), new Vector2(624f, -24f));
             var hud = root.gameObject.AddComponent<LevelHud>();
-            hud._title = UiFactory.CreateText("Title", root, title, 26, TextAnchor.UpperLeft, UiFactory.Bone, new Vector2(0f, 0f), new Vector2(0f, 0f));
-            hud._stats = UiFactory.CreateText("Stats", root, "", 22, TextAnchor.UpperLeft, UiFactory.Steel, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, -34f), new Vector2(0f, -34f));
-            hud._heartsRoot = UiFactory.CreateRect("Hearts", root, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, -76f), new Vector2(0f, -76f));
+            // Small scroll panel behind the readout (root's top-left is the panel's top-left, with a little padding).
+            UiFactory.CreatePanel("Panel", root, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(-12f, -160f), new Vector2(720f, 12f));
+            hud._title = UiFactory.CreateText("Title", root, title, 24, TextAnchor.UpperLeft, UiFactory.Bone, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(8f, -12f), new Vector2(8f, -12f));
+            hud._stats = UiFactory.CreateText("Stats", root, "", 24, TextAnchor.UpperLeft, UiFactory.Gold, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(8f, -60f), new Vector2(8f, -60f));
+            hud._heartsRoot = UiFactory.CreateRect("Hearts", root, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(8f, -104f), new Vector2(8f, -104f));
             return hud;
         }
 

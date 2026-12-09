@@ -36,9 +36,21 @@ namespace Shade.Core
             for (int s = 0; s < SceneManager.sceneCountInBuildSettings; s++)
             {
                 SceneManager.LoadScene(s);
-                yield return new WaitForSecondsRealtime(3f);
+                yield return new WaitForSecondsRealtime(1.2f); // level title card is fully visible here
                 string name = SceneManager.GetActiveScene().name;
+                ScreenCapture.CaptureScreenshot(Path.Combine(_dir, $"{s}_{name}_card.png"));
+                yield return new WaitForSecondsRealtime(1.8f);
                 ScreenCapture.CaptureScreenshot(Path.Combine(_dir, $"{s}_{name}.png"));
+                var flow = FindFirstObjectByType<Shade.Flow.LevelFlow>();
+                if (flow != null && s == 1) // also check the pause menu once
+                {
+                    yield return new WaitForSecondsRealtime(0.5f);
+                    flow.Pause();
+                    yield return new WaitForSecondsRealtime(0.4f);
+                    ScreenCapture.CaptureScreenshot(Path.Combine(_dir, $"{s}_{name}_pause.png"));
+                    yield return new WaitForSecondsRealtime(0.4f);
+                    flow.Resume();
+                }
                 yield return new WaitForSecondsRealtime(0.5f);
                 _log.WriteLine($"scene {s} {name} ok");
             }

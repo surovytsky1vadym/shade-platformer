@@ -18,8 +18,36 @@ namespace Shade.EditorTools
             sway.pivot = visual;
         }
 
+        /// <summary>Sign hint text uses the pixel font (crisp, point filtered) with a dark outline-like shadow copy.</summary>
+        public static void Sign(GameObject root)
+        {
+            var tm = root.GetComponentInChildren<TextMesh>();
+            var font = UnityEditor.AssetDatabase.LoadAssetAtPath<Font>("Assets/Shade/Fonts/PressStart2P.ttf");
+            if (tm == null || font == null) return;
+            tm.font = font;
+            tm.fontSize = 24;
+            tm.characterSize = 0.0865f; // 1 font pixel = 1 screen pixel at 1080p with the 7-unit camera
+            tm.color = new Color(0.93f, 0.9f, 0.8f, 1f);
+            var mr = tm.GetComponent<MeshRenderer>();
+            mr.sharedMaterial = font.material;
+            mr.sortingOrder = 30;
+            if (root.transform.Find("TextShadow") != null) return;
+            // 1-pixel dark shadow: a second TextMesh behind (kept in sync by SignHint.shadow)
+            var sh = Object.Instantiate(tm.gameObject, tm.transform.parent);
+            sh.name = "TextShadow";
+            sh.transform.localPosition = tm.transform.localPosition + new Vector3(0.04f, -0.04f, 0f);
+            var stm = sh.GetComponent<TextMesh>();
+            stm.color = new Color(0f, 0f, 0f, 1f);
+            sh.GetComponent<MeshRenderer>().sortingOrder = 29;
+            var hint = root.GetComponent<SignHint>();
+            if (hint != null) hint.shadow = stm;
+        }
+
         public static void Checkpoint(GameObject root)
         {
+            // Tall, wide activation zone: jumping or dashing over the lantern still counts.
+            var zone = root.GetComponent<BoxCollider2D>();
+            if (zone != null) { zone.size = new Vector2(2.4f, 11f); zone.offset = new Vector2(0f, 5f); }
             Transform visual = root.transform.Find("Visual");
             if (visual == null || root.GetComponent<CheckpointLantern>() != null) return;
             GlowPulse glow = Glow(root.transform, new Vector2(0f, 0.85f), -1, new Color(1f, 0.7f, 0.35f, 0.6f), 1.7f, 2.2f);
