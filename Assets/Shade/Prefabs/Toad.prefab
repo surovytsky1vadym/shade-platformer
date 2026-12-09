@@ -5066,6 +5066,7 @@ GameObject:
   - component: {fileID: 6511805759042807995}
   - component: {fileID: 6304887028160781671}
   - component: {fileID: 4623820618753996756}
+  - component: {fileID: 7532213215866829462}
   - component: {fileID: 6976528830171469464}
   - component: {fileID: 8776240794842885051}
   - component: {fileID: 6220413337972714687}
@@ -5118,7 +5119,7 @@ Rigidbody2D:
   m_ExcludeLayers:
     serializedVersion: 2
     m_Bits: 0
-  m_Interpolate: 0
+  m_Interpolate: 1
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 4
@@ -5168,6 +5169,19 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 0.9, y: 0.6}
   m_EdgeRadius: 0
+--- !u!114 &7532213215866829462
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5059062177511854537}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 48d1acc38663f45e8aaacd91f4f1c48f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Shade.Runtime::Shade.Core.Health
+  max: 1
 --- !u!114 &6976528830171469464
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5182,7 +5196,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Shade.Runtime::Shade.Enemies.JumperEnemy
   config: {fileID: 11400000, guid: cde1367b213e34887bc5493884bb819c, type: 2}
   drawGizmos: 1
-  hitsToKill: 2
 --- !u!114 &8776240794842885051
 MonoBehaviour:
   m_ObjectHideFlags: 0

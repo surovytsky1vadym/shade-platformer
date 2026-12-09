@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 1330872861828217885}
   - component: {fileID: 5063950337566776039}
   - component: {fileID: 6153712967342191986}
+  - component: {fileID: 3568649654469828137}
   - component: {fileID: 8256626977692560368}
   - component: {fileID: 329720089387081129}
   - component: {fileID: 7655245750674141832}
@@ -63,7 +64,7 @@ Rigidbody2D:
   m_ExcludeLayers:
     serializedVersion: 2
     m_Bits: 0
-  m_Interpolate: 0
+  m_Interpolate: 1
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 4
@@ -103,6 +104,19 @@ CircleCollider2D:
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0.7}
   m_Radius: 0.35
+--- !u!114 &3568649654469828137
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 610397297527571212}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 48d1acc38663f45e8aaacd91f4f1c48f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Shade.Runtime::Shade.Core.Health
+  max: 1
 --- !u!114 &8256626977692560368
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -117,7 +131,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Shade.Runtime::Shade.Enemies.FlyerEnemy
   config: {fileID: 11400000, guid: afd8817fc146945948a50828220e6d55, type: 2}
   drawGizmos: 1
-  hitsToKill: 2
   route:
   - {x: -3, y: 0}
   - {x: 3, y: 0}

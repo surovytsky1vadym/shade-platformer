@@ -14552,10 +14552,12 @@ GameObject:
   - component: {fileID: 4680184586377740642}
   - component: {fileID: 8254188744826470560}
   - component: {fileID: 1592323510361621691}
+  - component: {fileID: 291107873391892693}
   - component: {fileID: 5054307286747657238}
   - component: {fileID: 1300118744516400058}
   - component: {fileID: 9111108112223785170}
   - component: {fileID: 7540658270405983434}
+  - component: {fileID: 2802652097868954870}
   - component: {fileID: 7967101617398562078}
   - component: {fileID: 6775295093775531188}
   - component: {fileID: 1056369359925880449}
@@ -14666,6 +14668,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b5ec4d782c79a48ba8fdd82f28d992d9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Shade.Runtime::Shade.Player.KeyboardInputSource
+--- !u!114 &291107873391892693
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3662891275375717951}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 48d1acc38663f45e8aaacd91f4f1c48f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Shade.Runtime::Shade.Core.Health
+  max: 1
 --- !u!114 &5054307286747657238
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14722,6 +14737,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9c8e71e53f499435ca6834b91f110099, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Shade.Runtime::Shade.Player.PlayerCombat
+--- !u!114 &2802652097868954870
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3662891275375717951}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 194fe5278fdde48a1a6df287633fd23d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Shade.Runtime::Shade.Presentation.CombatFx
+  sparks: {fileID: 0}
+  killFlash: {r: 1, g: 1, b: 1, a: 0.95}
+  blockFlash: {r: 0.75, g: 0.85, b: 1, a: 0.8}
+  sparkColor: {r: 1, g: 0.92, b: 0.6, a: 1}
+  killShake: 0.12
+  blockShake: 0.1
+  sparkCount: 9
 --- !u!114 &7967101617398562078
 MonoBehaviour:
   m_ObjectHideFlags: 0
