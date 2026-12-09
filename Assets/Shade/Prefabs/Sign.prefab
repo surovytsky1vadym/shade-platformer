@@ -93,7 +93,7 @@ TextMesh:
   m_Text: 
   m_OffsetZ: 0
   m_CharacterSize: 0.0865
-  m_LineSpacing: 1
+  m_LineSpacing: 1.3
   m_Anchor: 7
   m_Alignment: 1
   m_TabSize: 4
@@ -288,7 +288,7 @@ TextMesh:
   m_Text: 
   m_OffsetZ: 0
   m_CharacterSize: 0.0865
-  m_LineSpacing: 1
+  m_LineSpacing: 1.3
   m_Anchor: 7
   m_Alignment: 1
   m_TabSize: 4
@@ -350,3 +350,4 @@ MonoBehaviour:
   shadow: {fileID: 5346464264234534426}
   showDistance: 4.5
   fadeSpeed: 5
+  farAlpha: 0.6

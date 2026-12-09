@@ -15006,6 +15006,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Shade.Runtime::Shade.Audio.PlayerAudio
   player: {fileID: 0}
+  combat: {fileID: 0}
   strideLength: 1.5
   minStepSpeed: 1.5
   minLandSpeed: 3
