@@ -17,12 +17,12 @@ namespace Shade.UI
             card._group.alpha = 0f;
             card._group.blocksRaycasts = false;
 
-            UiFactory.CreateText("Name", root, title, 64, TextAnchor.MiddleCenter, UiFactory.Bone,
-                new Vector2(0f, 0.5f), new Vector2(1f, 0.5f), new Vector2(0f, -40f), new Vector2(0f, 60f));
-            Image line = UiFactory.CreateImage("Line", root, UiFactory.Scarf, false);
-            RectTransform lr = line.rectTransform;
-            lr.sizeDelta = new Vector2(360f, 4f);
-            lr.anchoredPosition = new Vector2(0f, -30f);
+            Vector2 mid = new Vector2(0.5f, 0.5f);
+            UiFactory.CreateImage("Veil", root, new Color(0f, 0f, 0f, 0.35f));
+            UiFactory.CreateText("Name", root, title, 56, TextAnchor.MiddleCenter, UiFactory.Bone,
+                new Vector2(0f, 0.5f), new Vector2(1f, 0.5f), new Vector2(0f, -40f), new Vector2(0f, 80f));
+            UiFactory.CreateBrush("Brush", root, mid, new Vector2(0f, -50f), 1.2f);
+            UiFactory.CreateHanko("Hanko", root, mid, new Vector2(0f, 120f), 0.6f);
             return card;
         }
 

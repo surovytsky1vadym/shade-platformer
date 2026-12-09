@@ -32,6 +32,7 @@ namespace Shade.Flow
             string title = $"Рівень {Mathf.Max(1, _session.LevelNumber)} — {levelTitle}";
             Canvas canvas = UiFactory.CreateCanvas("FlowUi", 100, transform);
             LevelHud.Create(canvas.transform, title);
+            CheckpointArrow.Create(canvas.transform);
             TitleCard card = TitleCard.Create(canvas.transform, title);
             _pause = PauseMenu.Create(canvas.transform);
             _fade = ScreenFade.Create(canvas.transform, 1f);

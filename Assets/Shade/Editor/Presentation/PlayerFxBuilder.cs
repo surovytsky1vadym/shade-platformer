@@ -49,6 +49,16 @@ namespace Shade.EditorTools
             dash.source = sr;
             dash.streak = streak;
 
+            // Soft cool halo behind the player: separates the dark silhouette from the dark forest.
+            var halo = new GameObject("Backdrop");
+            halo.transform.SetParent(root.transform, false);
+            halo.transform.localPosition = new Vector3(0f, 0.8f, 0f);
+            halo.transform.localScale = Vector3.one * 4.2f;
+            var hsr = halo.AddComponent<SpriteRenderer>();
+            hsr.sprite = PrefabFactory.Sprite("FX/soft_dot");
+            hsr.color = new Color(0.5f, 0.62f, 1f, 0.2f);
+            hsr.sortingOrder = 3;
+
             Hurt(root, visual, sr, burst, 11, new Color(0.84f, 0.19f, 0.23f), 0.12f, 0.2f, 0.6f);
         }
 

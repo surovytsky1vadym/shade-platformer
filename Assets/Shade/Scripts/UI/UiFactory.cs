@@ -4,18 +4,43 @@ using UnityEngine.UI;
 namespace Shade.UI
 {
     /// <summary>
-    /// Builds uGUI elements from code (legacy Text with the built-in font), so menus and HUD need no prefabs,
+    /// Builds uGUI elements from code (legacy Text with the pixel font), so menus and HUD need no prefabs,
     /// no EventSystem and work identically in the Editor and in builds.
+    /// Style: pixel font + eastern ornaments (scroll panels with red/gold borders, key caps, brush stroke, hanko seal).
+    /// UI sprites are imported at 33.33 PPU, i.e. 1 sprite pixel = 3 canvas units (crisp at 1080p).
     /// </summary>
     public static class UiFactory
     {
-        public static readonly Color Bone = new Color32(230, 222, 200, 255);
+        public static readonly Color Bone = new Color32(236, 228, 208, 255);
         public static readonly Color Scarf = new Color32(214, 48, 58, 255);
-        public static readonly Color Steel = new Color32(138, 147, 166, 255);
+        public static readonly Color Steel = new Color32(150, 158, 180, 255);
         public static readonly Color Ink = new Color32(12, 11, 20, 255);
+        public static readonly Color Gold = new Color32(224, 184, 96, 255);
 
         private static Font _font;
-        public static Font Font => _font != null ? _font : (_font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+        public static Font Font
+        {
+            get
+            {
+                if (_font != null) return _font;
+                UiTheme theme = UiTheme.Instance;
+                _font = theme != null && theme.font != null ? theme.font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                MakePixelCrisp(_font);
+                Font.textureRebuilt += f => { if (f == _font) MakePixelCrisp(f); };
+                return _font;
+            }
+        }
+
+        private static void MakePixelCrisp(Font f)
+        {
+            if (f != null && f.material != null && f.material.mainTexture != null) f.material.mainTexture.filterMode = FilterMode.Point;
+        }
+
+        public static Sprite ThemeSprite(System.Func<UiTheme, Sprite> pick)
+        {
+            UiTheme t = UiTheme.Instance;
+            return t != null ? pick(t) : null;
+        }
 
         public static Canvas CreateCanvas(string name, int sortingOrder, Transform parent = null)
         {
@@ -72,11 +97,112 @@ namespace Shade.UI
             t.verticalOverflow = VerticalWrapMode.Overflow;
             if (outline)
             {
-                var o = rt.gameObject.AddComponent<Outline>();
-                o.effectColor = new Color(0f, 0f, 0f, 0.8f);
-                o.effectDistance = new Vector2(2f, -2f);
+                // Hard drop shadow (no blur) fits the pixel look and keeps text readable on any background.
+                var o = rt.gameObject.AddComponent<Shadow>();
+                o.effectColor = new Color(0f, 0f, 0f, 0.9f);
+                o.effectDistance = new Vector2(3f, -3f);
             }
             return t;
+        }
+
+        /// <summary>Dark scroll-like 9-slice panel with a thin red border and gold inner line.</summary>
+        public static Image CreatePanel(string name, Transform parent, Vector2 anchorMin, Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMax)
+        {
+            RectTransform rt = CreateRect(name, parent, anchorMin, anchorMax, offsetMin, offsetMax);
+            var img = rt.gameObject.AddComponent<Image>();
+            img.sprite = ThemeSprite(t => t.panel);
+            img.type = Image.Type.Sliced;
+            img.raycastTarget = false;
+            if (img.sprite == null) img.color = new Color(0.07f, 0.06f, 0.11f, 0.92f);
+            return img;
+        }
+
+        /// <summary>Fixed-size image of a theme sprite at 3x pixel scale, centred on <paramref name="anchoredPos"/>.</summary>
+        public static Image CreateOrnament(string name, Transform parent, Sprite sprite, Vector2 anchor, Vector2 anchoredPos, float scale = 1f)
+        {
+            RectTransform rt = CreateRect(name, parent, anchor, anchor, Vector2.zero, Vector2.zero);
+            var img = rt.gameObject.AddComponent<Image>();
+            img.sprite = sprite;
+            img.raycastTarget = false;
+            if (sprite != null)
+            {
+                rt.sizeDelta = sprite.rect.size * 3f * scale;
+            }
+            else
+            {
+                rt.sizeDelta = new Vector2(120f, 8f);
+                img.color = Scarf;
+            }
+            rt.anchoredPosition = anchoredPos;
+            return img;
+        }
+
+        /// <summary>Pixel brush-stroke underline centred at <paramref name="anchoredPos"/> (anchor = parent-relative).</summary>
+        public static Image CreateBrush(string name, Transform parent, Vector2 anchor, Vector2 anchoredPos, float scale = 1f) =>
+            CreateOrnament(name, parent, ThemeSprite(t => t.brush), anchor, anchoredPos, scale);
+
+        /// <summary>Red hanko seal with the kanji 影.</summary>
+        public static Image CreateHanko(string name, Transform parent, Vector2 anchor, Vector2 anchoredPos, float scale = 1f) =>
+            CreateOrnament(name, parent, ThemeSprite(t => t.hanko), anchor, anchoredPos, scale);
+
+        public const float KeyCapHeight = 54f;
+
+        /// <summary>Width a key cap with this label will have. "&lt;", "&gt;", "^", "v" labels are drawn as arrow glyphs.</summary>
+        public static float KeyCapWidth(string label) => IsArrow(label) ? KeyCapHeight : Mathf.Max(KeyCapHeight, 32f + label.Length * 24f);
+
+        private static bool IsArrow(string l) => l == "<" || l == ">" || l == "^" || l == "v";
+
+        /// <summary>A key plate with its label; returns the plate. Left edge at <paramref name="leftX"/> (centre-anchored parent).</summary>
+        public static RectTransform CreateKeyCap(Transform parent, string label, float leftX, float y)
+        {
+            float w = KeyCapWidth(label);
+            RectTransform rt = CreateRect("Key_" + label, parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            rt.sizeDelta = new Vector2(w, KeyCapHeight);
+            rt.anchoredPosition = new Vector2(leftX + w * 0.5f, y);
+            var img = rt.gameObject.AddComponent<Image>();
+            img.sprite = ThemeSprite(t => t.keycap);
+            img.type = Image.Type.Sliced;
+            img.raycastTarget = false;
+            if (img.sprite == null) img.color = Bone;
+            if (IsArrow(label))
+            {
+                Image g = CreateOrnament("Glyph", rt, ThemeSprite(t => t.keyArrow), new Vector2(0.5f, 0.5f), new Vector2(0f, 4f), 0.8f);
+                g.rectTransform.localRotation = Quaternion.Euler(0f, 0f, label == "<" ? 180f : label == "^" ? 90f : label == "v" ? -90f : 0f);
+            }
+            else
+            {
+                Text t = CreateText("Label", rt, label, 24, TextAnchor.MiddleCenter, new Color32(24, 20, 30, 255),
+                    Vector2.zero, Vector2.one, new Vector2(0f, 6f), Vector2.zero, outline: false);
+            }
+            return rt;
+        }
+
+        /// <summary>
+        /// A row of key caps (separated by "/" tokens) whose right edge sits at <paramref name="rightX"/>.
+        /// Returns the total width.
+        /// </summary>
+        public static float CreateKeyRow(Transform parent, string[] keys, float rightX, float y)
+        {
+            const float gap = 8f, slash = 30f;
+            float total = 0f;
+            for (int i = 0; i < keys.Length; i++) total += (keys[i] == "/" ? slash : KeyCapWidth(keys[i])) + (i > 0 ? gap : 0f);
+            float x = rightX - total;
+            for (int i = 0; i < keys.Length; i++)
+            {
+                if (i > 0) x += gap;
+                if (keys[i] == "/")
+                {
+                    CreateText("Or", parent, "/", 24, TextAnchor.MiddleCenter, Steel, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                        new Vector2(x, y - 20f), new Vector2(x + slash, y + 20f));
+                    x += slash;
+                }
+                else
+                {
+                    CreateKeyCap(parent, keys[i], x, y);
+                    x += KeyCapWidth(keys[i]);
+                }
+            }
+            return total;
         }
 
         public static string FormatTime(float seconds)

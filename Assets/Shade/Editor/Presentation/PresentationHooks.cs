@@ -27,6 +27,7 @@ namespace Shade.EditorTools
             else if (root.GetComponent<BaseEnemy>() != null) PlayerFxBuilder.Enemy(root);
             else if (name == "Checkpoint") EnvironmentFxBuilder.Checkpoint(root);
             else if (name == "Goal") EnvironmentFxBuilder.Goal(root);
+            else if (name == "Sign") EnvironmentFxBuilder.Sign(root);
             else if (name == "PaperLantern") EnvironmentFxBuilder.PaperLantern(root);
         }
 
