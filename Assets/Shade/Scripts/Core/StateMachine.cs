@@ -4,7 +4,7 @@ namespace Shade.Core
 {
     /// <summary>
     /// Base class for every gameplay state (player or enemy).
-    /// Lifecycle: Enter → (Tick every frame, FixedTick every physics step) → Exit.
+    /// Lifecycle: Enter → (Tick every frame, FixedTick every physics step; TimeInState advances in FixedTick) → Exit.
     /// </summary>
     public abstract class State<TOwner>
     {
@@ -60,10 +60,14 @@ namespace Shade.Core
         public void Tick(float dt)
         {
             if (Current == null) return;
-            Current.TimeInState += dt;
             Current.Tick(dt);
         }
 
-        public void FixedTick(float dt) => Current?.FixedTick(dt);
+        public void FixedTick(float dt)
+        {
+            if (Current == null) return;
+            Current.TimeInState += dt; // advanced per physics step: timing checks run in FixedTick
+            Current.FixedTick(dt);
+        }
     }
 }

@@ -30,7 +30,7 @@ namespace Shade.Core
         private IEnumerator Start()
         {
             Directory.CreateDirectory(_dir);
-            _log = new StreamWriter(Path.Combine(_dir, "smoketest.log"));
+            _log = new StreamWriter(Path.Combine(_dir, "smoketest.log")) { AutoFlush = true };
             Application.logMessageReceived += OnLog;
 
             for (int s = 0; s < SceneManager.sceneCountInBuildSettings; s++)
@@ -43,6 +43,7 @@ namespace Shade.Core
                 _log.WriteLine($"scene {s} {name} ok");
             }
 
+            Application.logMessageReceived -= OnLog;
             _log.WriteLine($"errors {_errors}");
             _log.Close();
             Application.Quit();

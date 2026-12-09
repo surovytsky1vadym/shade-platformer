@@ -1,3 +1,4 @@
+using Shade.Level;
 using Shade.Player;
 using UnityEngine;
 
@@ -25,12 +26,22 @@ namespace Shade.CameraSystem
         public Rect bounds = new Rect(0f, 0f, 100f, 30f);
 
         private Camera _cam;
+        private PlayerController _player;
+        private RespawnSystem _respawn;
         private float _velX, _velY, _ahead, _aheadVel, _down, _downVel;
 
         private void Awake() => _cam = GetComponent<Camera>();
 
+        private void OnDisable()
+        {
+            if (_respawn != null) _respawn.Respawned -= SnapToTarget;
+            _respawn = null;
+        }
+
         private void Start()
         {
+            _respawn = RespawnSystem.Instance;
+            if (_respawn != null) _respawn.Respawned += SnapToTarget;
             if (target == null && PlayerController.Active != null) target = PlayerController.Active.transform;
             SnapToTarget();
         }
@@ -51,7 +62,8 @@ namespace Shade.CameraSystem
                 target = PlayerController.Active.transform;
             }
 
-            PlayerController player = target.GetComponent<PlayerController>();
+            if (_player == null || _player.transform != target) _player = target.GetComponent<PlayerController>();
+            PlayerController player = _player;
             float facing = player != null ? player.Facing : 1f;
             _ahead = Mathf.SmoothDamp(_ahead, facing * lookAhead, ref _aheadVel, lookAheadSmooth);
 

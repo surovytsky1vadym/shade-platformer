@@ -12,17 +12,19 @@ namespace Shade.Level
         private Transform _cam;
         private Vector3 _start;
         private Vector3 _camStart;
+        private bool _camCaptured;
 
         private void Start()
         {
             _cam = Camera.main != null ? Camera.main.transform : null;
             _start = transform.position;
-            if (_cam != null) _camStart = _cam.position;
         }
 
         private void LateUpdate()
         {
             if (_cam == null) return;
+            // Captured on the first LateUpdate so every Start (camera snap to the player) has already run.
+            if (!_camCaptured) { _camStart = _cam.position; _camCaptured = true; }
             Vector3 d = _cam.position - _camStart;
             transform.position = new Vector3(_start.x + d.x * factorX, _start.y + d.y * factorY, _start.z);
         }
