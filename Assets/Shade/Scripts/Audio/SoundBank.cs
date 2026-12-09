@@ -47,14 +47,39 @@ namespace Shade.Audio
 
         private Dictionary<SoundId, Entry> _map;
 
+        // Runtime-only state must not survive from a previous play session (domain reload may be off).
+        private void OnEnable() => ResetRuntimeState();
+
+        private void OnValidate() => _map = null;
+
+        /// <summary>Clears cooldown/last-clip state and the lookup cache.</summary>
+        public void ResetRuntimeState()
+        {
+            _map = null;
+            if (entries == null) return;
+            foreach (Entry e in entries)
+            {
+                if (e == null) continue;
+                e.LastIndex = -1;
+                e.LastPlayTime = float.NegativeInfinity;
+            }
+        }
+
         public Entry Get(SoundId id)
         {
-            if (_map == null || _map.Count != entries.Count)
-            {
-                _map = new Dictionary<SoundId, Entry>();
-                foreach (Entry e in entries) if (e != null) _map[e.id] = e;
-            }
+            if (_map == null) BuildMap();
             return _map.TryGetValue(id, out Entry entry) ? entry : null;
+        }
+
+        private void BuildMap()
+        {
+            _map = new Dictionary<SoundId, Entry>();
+            foreach (Entry e in entries)
+            {
+                if (e == null) continue;
+                if (_map.ContainsKey(e.id)) { Debug.LogWarning($"[Shade] SoundBank has a duplicate entry for {e.id}; the last one wins.", this); }
+                _map[e.id] = e;
+            }
         }
     }
 }

@@ -70,6 +70,32 @@ namespace Shade.Tests
         }
 
         [UnityTest]
+        public IEnumerator Death_AwaitingConfirmation_HoldsStill_ThenRespawnRestoresPhysics()
+        {
+            _respawn = new GameObject("Respawn");
+            _respawn.transform.position = new Vector3(6f, 0.05f, 0f);
+            var rs = _respawn.AddComponent<RespawnSystem>();
+            rs.deathScreenEnabled = true;
+            var (p, _) = OnGround();
+            yield return Seconds(0.3f);
+            // Remove the floor so a body that keeps its gravity would fall away.
+            foreach (var c in Object.FindObjectsByType<BoxCollider2D>(FindObjectsSortMode.None))
+                if (c.gameObject != p.gameObject) c.enabled = false;
+
+            p.Die();
+            yield return Seconds(p.Config.deathDuration + 0.3f);
+            Assert.IsTrue(rs.AwaitingConfirmation);
+            float y = p.transform.position.y;
+            yield return Seconds(1f);
+            Assert.That(p.transform.position.y, Is.EqualTo(y).Within(0.01f), "dead body does not fall while waiting");
+
+            rs.ConfirmRespawn();
+            yield return new WaitForFixedUpdate();
+            Assert.IsFalse(p.IsDead);
+            Assert.That(p.Body.gravityScale, Is.GreaterThan(0f), "gravity restored after respawn");
+        }
+
+        [UnityTest]
         public IEnumerator Death_RespawnsAtRespawnPoint()
         {
             _respawn = new GameObject("Respawn");
