@@ -14557,13 +14557,14 @@ GameObject:
   - component: {fileID: 9111108112223785170}
   - component: {fileID: 7540658270405983434}
   - component: {fileID: 7967101617398562078}
+  - component: {fileID: 4055941019417665644}
+  - component: {fileID: 7662198995840722504}
   - component: {fileID: 6775295093775531188}
   - component: {fileID: 1056369359925880449}
   - component: {fileID: 7703144403853003441}
   - component: {fileID: 8971570729692726324}
   - component: {fileID: 5088434934035348796}
-  - component: {fileID: 4055941019417665644}
-  - component: {fileID: 7662198995840722504}
+  - component: {fileID: 6414410374438727834}
   m_Layer: 7
   m_Name: Player
   m_TagString: Player
@@ -14736,6 +14737,33 @@ MonoBehaviour:
   m_EditorClassIdentifier: Shade.Runtime::Shade.Player.PlayerVisual
   player: {fileID: 5054307286747657238}
   visual: {fileID: 3185186669181293875}
+--- !u!114 &4055941019417665644
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3662891275375717951}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f8e6537ae8abf4d8aa67c7a2a64b962f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Shade.Runtime::Shade.Animation.PlayerAnimationDriver
+  animator: {fileID: 8469865520327057165}
+--- !u!114 &7662198995840722504
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3662891275375717951}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9db0865e1c8434ae6bbe5b2f1f1e8186, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Shade.Runtime::Shade.Enemies.EnemyDebugKeys
+  hurtKey: 117
+  killKey: 105
 --- !u!114 &6775295093775531188
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14839,7 +14867,7 @@ MonoBehaviour:
   deathShake: 0.2
   darkCount: 16
   accentCount: 8
---- !u!114 &4055941019417665644
+--- !u!114 &6414410374438727834
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -14848,24 +14876,15 @@ MonoBehaviour:
   m_GameObject: {fileID: 3662891275375717951}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f8e6537ae8abf4d8aa67c7a2a64b962f, type: 3}
+  m_Script: {fileID: 11500000, guid: 6aed24df009f9498dbc2fc6048279562, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Shade.Runtime::Shade.Animation.PlayerAnimationDriver
-  animator: {fileID: 8469865520327057165}
---- !u!114 &7662198995840722504
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3662891275375717951}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9db0865e1c8434ae6bbe5b2f1f1e8186, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Shade.Runtime::Shade.Enemies.EnemyDebugKeys
-  hurtKey: 117
-  killKey: 105
+  m_EditorClassIdentifier: Shade.Runtime::Shade.Audio.PlayerAudio
+  player: {fileID: 0}
+  strideLength: 1.5
+  minStepSpeed: 1.5
+  minLandSpeed: 3
+  hardLandSpeed: 13
+  maxLandSpeed: 22
 --- !u!1 &6141014916811284274
 GameObject:
   m_ObjectHideFlags: 0

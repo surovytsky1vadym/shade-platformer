@@ -1,0 +1,414 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 37808634ecc2f445684e07f7e7c5db9f, type: 3}
+  m_Name: SoundBank
+  m_EditorClassIdentifier: Shade.Runtime::Shade.Audio.SoundBank
+  entries:
+  - id: 1
+    category: 0
+    clips:
+    - {fileID: 8300000, guid: be7c5925664cc4b5683338c552962f83, type: 3}
+    - {fileID: 8300000, guid: f9a2b3278f5744e86894a5b3bd2be155, type: 3}
+    - {fileID: 8300000, guid: a8dbda3b5116e44a79b426c82bdb6417, type: 3}
+    - {fileID: 8300000, guid: 1dfd3eb310755488fab0c07c8809f25b, type: 3}
+    - {fileID: 8300000, guid: ffeedb0e8438948ff826920d088e935e, type: 3}
+    volume: 0.8
+    pitch: 1
+    pitchVariance: 0.12
+    spatial: 0
+    loop: 0
+    cooldown: 0
+  - id: 2
+    category: 0
+    clips:
+    - {fileID: 8300000, guid: 9b598aefb065f4424876dbc67bc648f2, type: 3}
+    - {fileID: 8300000, guid: 2067ecf3bb20f42beaa6512ce0fd27f4, type: 3}
+    volume: 0.5
+    pitch: 1
+    pitchVariance: 0.1
+    spatial: 0
+    loop: 0
+    cooldown: 0
+  - id: 3
+    category: 0
+    clips:
+    - {fileID: 8300000, guid: 18bafc55ef7c24a0ba21c0392fd09ef8, type: 3}
+    - {fileID: 8300000, guid: deff0c37546ad4973947def58107edd7, type: 3}
+    volume: 0.6
+    pitch: 1.1
+    pitchVariance: 0.08
+    spatial: 0
+    loop: 0
+    cooldown: 0
+  - id: 4
+    category: 0
+    clips:
+    - {fileID: 8300000, guid: 9add687c1fa6f4e10b4397ec443fbb17, type: 3}
+    - {fileID: 8300000, guid: e20d48c0d32fc4784bfc3529a357e789, type: 3}
+    volume: 0.6
+    pitch: 1
+    pitchVariance: 0.08
+    spatial: 0
+    loop: 0
+    cooldown: 0
+  - id: 5
+    category: 0
+    clips:
+    - {fileID: 8300000, guid: 819751a95fd384d18a26c6c8e14fb554, type: 3}
+    volume: 0.35
+    pitch: 1
+    pitchVariance: 0.04
+    spatial: 0
+    loop: 1
+    cooldown: 0
+  - id: 6
+    category: 0
+    clips:
+    - {fileID: 8300000, guid: b10c378c215ad4275b6c4c3e21871e8e, type: 3}
+    - {fileID: 8300000, guid: 3f21eab14cb4343ca8925ca576fc492d, type: 3}
+    volume: 0.7
+    pitch: 1
+    pitchVariance: 0.05
+    spatial: 0
+    loop: 0
+    cooldown: 0
+  - id: 7
+    category: 0
+    clips:
+    - {fileID: 8300000, guid: c1b36472d9e154a9391cacf95e680282, type: 3}
+    - {fileID: 8300000, guid: 48baed210e2b04705b4c1078e38a7cd6, type: 3}
+    - {fileID: 8300000, guid: 5158b3e576c4244c19920a5d1c17142e, type: 3}
+    volume: 0.6
+    pitch: 1
+    pitchVariance: 0.1
+    spatial: 0
+    loop: 0
+    cooldown: 0
+  - id: 8
+    category: 0
+    clips:
+    - {fileID: 8300000, guid: 10998f74ef35e4c04b6bc3eeaa475e5f, type: 3}
+    - {fileID: 8300000, guid: ba1d80697065348dfa825eda2d588aa4, type: 3}
+    - {fileID: 8300000, guid: a5cc8e23374d34f9b8e9af29c9f585b1, type: 3}
+    volume: 0.9
+    pitch: 1
+    pitchVariance: 0.08
+    spatial: 0
+    loop: 0
+    cooldown: 0
+  - id: 10
+    category: 0
+    clips:
+    - {fileID: 8300000, guid: 3cdb07c3f63db4a54a820c229a6414b8, type: 3}
+    - {fileID: 8300000, guid: f98f40c3a59ec419985e9e736ef0afca, type: 3}
+    - {fileID: 8300000, guid: b32f1e2271e794d60acbe5973f878aa5, type: 3}
+    volume: 0.7
+    pitch: 1
+    pitchVariance: 0.1
+    spatial: 0
+    loop: 0
+    cooldown: 0
+  - id: 11
+    category: 0
+    clips:
+    - {fileID: 8300000, guid: c5e5c11b5a908467cb5f4c422ebeb507, type: 3}
+    - {fileID: 8300000, guid: bc47b14a7eac6441dac410148415b3da, type: 3}
+    - {fileID: 8300000, guid: 20ee0eeabed6248959ba163d1897f374, type: 3}
+    volume: 0.8
+    pitch: 1
+    pitchVariance: 0.08
+    spatial: 1
+    loop: 0
+    cooldown: 0.05
+  - id: 12
+    category: 0
+    clips:
+    - {fileID: 8300000, guid: 0117fc663ada14dcb80ae62894412817, type: 3}
+    - {fileID: 8300000, guid: 774b1dcffb8f043eab7ab2e609619661, type: 3}
+    - {fileID: 8300000, guid: f2e80b5a0fced4859acc15bb3764abae, type: 3}
+    volume: 0.9
+    pitch: 1
+    pitchVariance: 0.08
+    spatial: 1
+    loop: 0
+    cooldown: 0
+  - id: 13
+    category: 0
+    clips:
+    - {fileID: 8300000, guid: 0c8a6f5ca5e134c789161b886455deea, type: 3}
+    - {fileID: 8300000, guid: 5f6ba36921dfb492487a2d104585b7f8, type: 3}
+    volume: 0.9
+    pitch: 1
+    pitchVariance: 0.06
+    spatial: 1
+    loop: 0
+    cooldown: 0
+  - id: 14
+    category: 0
+    clips:
+    - {fileID: 8300000, guid: b55579f0b611d4410abf16502d7ccc57, type: 3}
+    - {fileID: 8300000, guid: 5f4c257467e3948f0a406f031f86d179, type: 3}
+    volume: 0.9
+    pitch: 1
+    pitchVariance: 0.05
+    spatial: 0
+    loop: 0
+    cooldown: 0
+  - id: 15
+    category: 0
+    clips:
+    - {fileID: 8300000, guid: 2cc06241ca7944e52980e2e4ab3aab4e, type: 3}
+    - {fileID: 8300000, guid: 0c782f28b913d4dbfaedd4d980f9c38b, type: 3}
+    volume: 1
+    pitch: 1
+    pitchVariance: 0.03
+    spatial: 0
+    loop: 0
+    cooldown: 0
+  - id: 16
+    category: 0
+    clips:
+    - {fileID: 8300000, guid: 34755092303cc4d089c40cf99580bcb5, type: 3}
+    volume: 0.7
+    pitch: 1
+    pitchVariance: 0.04
+    spatial: 0
+    loop: 0
+    cooldown: 0
+  - id: 17
+    category: 0
+    clips:
+    - {fileID: 8300000, guid: f82e87661eca644f089501d54f2a0078, type: 3}
+    - {fileID: 8300000, guid: e7f56535bb1224dbcb45d008ec54a7cf, type: 3}
+    - {fileID: 8300000, guid: 8217bd81ed7af493dbba5603a5b0d7cd, type: 3}
+    volume: 0.9
+    pitch: 1
+    pitchVariance: 0.08
+    spatial: 1
+    loop: 0
+    cooldown: 0.05
+  - id: 20
+    category: 0
+    clips:
+    - {fileID: 8300000, guid: ce7a606cf62554c6482d26aa8105ca07, type: 3}
+    volume: 0.7
+    pitch: 1
+    pitchVariance: 0.02
+    spatial: 1
+    loop: 0
+    cooldown: 0
+  - id: 21
+    category: 0
+    clips:
+    - {fileID: 8300000, guid: 537f0359f406041c4ba1f7dbf23f07a4, type: 3}
+    volume: 0.9
+    pitch: 1
+    pitchVariance: 0
+    spatial: 0
+    loop: 0
+    cooldown: 0
+  - id: 22
+    category: 0
+    clips:
+    - {fileID: 8300000, guid: 2200f5eadb58b4f5e8f80945f2f068df, type: 3}
+    volume: 0.4
+    pitch: 1
+    pitchVariance: 0.05
+    spatial: 1
+    loop: 0
+    cooldown: 0.2
+  - id: 23
+    category: 0
+    clips:
+    - {fileID: 8300000, guid: ac11e02861c454b55911ea53c1a08488, type: 3}
+    - {fileID: 8300000, guid: 98fd87069d75941d28711100a0f70395, type: 3}
+    volume: 0.6
+    pitch: 1
+    pitchVariance: 0.06
+    spatial: 1
+    loop: 0
+    cooldown: 0
+  - id: 24
+    category: 0
+    clips:
+    - {fileID: 8300000, guid: 7fdac1955dacd47208408259d35c0343, type: 3}
+    volume: 0.35
+    pitch: 1
+    pitchVariance: 0.05
+    spatial: 1
+    loop: 0
+    cooldown: 0
+  - id: 25
+    category: 0
+    clips:
+    - {fileID: 8300000, guid: e4e2a1abdd1d54122aa842351d2ed725, type: 3}
+    - {fileID: 8300000, guid: 6bb164a4e83cc432088d59fa4d323f3c, type: 3}
+    - {fileID: 8300000, guid: 5127bcd0a66d0483c8bbd413dac74a10, type: 3}
+    volume: 0.5
+    pitch: 1
+    pitchVariance: 0.08
+    spatial: 1
+    loop: 0
+    cooldown: 0.25
+  - id: 26
+    category: 0
+    clips:
+    - {fileID: 8300000, guid: 78732061d174b4c8e981aacaea255549, type: 3}
+    - {fileID: 8300000, guid: 9c5b327c8f8884b8b8601d4e575c4dc5, type: 3}
+    volume: 0.8
+    pitch: 1
+    pitchVariance: 0.06
+    spatial: 1
+    loop: 0
+    cooldown: 0
+  - id: 27
+    category: 0
+    clips:
+    - {fileID: 8300000, guid: 2d227fbc90fcf487db277c9c0598c5ea, type: 3}
+    volume: 0.4
+    pitch: 1
+    pitchVariance: 0.03
+    spatial: 1
+    loop: 1
+    cooldown: 0
+  - id: 30
+    category: 0
+    clips:
+    - {fileID: 8300000, guid: 112d9dce3c9e348a58e62f18f6fac836, type: 3}
+    volume: 0.8
+    pitch: 1
+    pitchVariance: 0.06
+    spatial: 1
+    loop: 0
+    cooldown: 0
+  - id: 31
+    category: 0
+    clips:
+    - {fileID: 8300000, guid: ab2cf6b61ef0249e8953fe62f9a17664, type: 3}
+    volume: 0.7
+    pitch: 1
+    pitchVariance: 0.08
+    spatial: 1
+    loop: 0
+    cooldown: 0
+  - id: 32
+    category: 0
+    clips:
+    - {fileID: 8300000, guid: 3ab58ae3c77d34b2c858fee7baabd873, type: 3}
+    - {fileID: 8300000, guid: 45547c883737f4ecca1c7e4c4296f6c0, type: 3}
+    volume: 0.6
+    pitch: 1
+    pitchVariance: 0.1
+    spatial: 1
+    loop: 0
+    cooldown: 0
+  - id: 33
+    category: 0
+    clips:
+    - {fileID: 8300000, guid: 2d9b38dcd25264a20b1dab1fb42da264, type: 3}
+    volume: 0.5
+    pitch: 1
+    pitchVariance: 0.08
+    spatial: 1
+    loop: 0
+    cooldown: 0
+  - id: 40
+    category: 0
+    clips:
+    - {fileID: 8300000, guid: 9c5c06a25addd4e97a4e05f36a78c165, type: 3}
+    - {fileID: 8300000, guid: 09dbbf0e654714ea8b8bc80bbc2a0789, type: 3}
+    volume: 0.6
+    pitch: 1
+    pitchVariance: 0.04
+    spatial: 0
+    loop: 0
+    cooldown: 0
+  - id: 41
+    category: 0
+    clips:
+    - {fileID: 8300000, guid: 7e6a54c5f2d144ccba60d4d09676fad2, type: 3}
+    volume: 0.6
+    pitch: 1
+    pitchVariance: 0.02
+    spatial: 0
+    loop: 0
+    cooldown: 0
+  - id: 42
+    category: 0
+    clips:
+    - {fileID: 8300000, guid: 3dadf25d568d842298c17305a3e8a5eb, type: 3}
+    volume: 0.6
+    pitch: 1
+    pitchVariance: 0.02
+    spatial: 0
+    loop: 0
+    cooldown: 0
+  - id: 43
+    category: 0
+    clips:
+    - {fileID: 8300000, guid: b59bb48929fcc494ea0530cbb42d8db1, type: 3}
+    volume: 0.6
+    pitch: 1
+    pitchVariance: 0.02
+    spatial: 0
+    loop: 0
+    cooldown: 0
+  - id: 44
+    category: 0
+    clips:
+    - {fileID: 8300000, guid: 17656335a847e4604affac514dfcde9b, type: 3}
+    volume: 0.6
+    pitch: 1
+    pitchVariance: 0.02
+    spatial: 0
+    loop: 0
+    cooldown: 0
+  - id: 45
+    category: 0
+    clips:
+    - {fileID: 8300000, guid: 9995782296d90445b82cf91376879c9e, type: 3}
+    volume: 0.8
+    pitch: 1
+    pitchVariance: 0
+    spatial: 0
+    loop: 0
+    cooldown: 0
+  - id: 50
+    category: 1
+    clips:
+    - {fileID: 8300000, guid: 42d7f0f9180084f2b805e2507d8c5fde, type: 3}
+    volume: 0.5
+    pitch: 1
+    pitchVariance: 0
+    spatial: 0
+    loop: 1
+    cooldown: 0
+  - id: 51
+    category: 2
+    clips:
+    - {fileID: 8300000, guid: f6672b51a59b345bbae1b8472ad839a7, type: 3}
+    volume: 0.35
+    pitch: 1
+    pitchVariance: 0
+    spatial: 0
+    loop: 1
+    cooldown: 0
+  - id: 52
+    category: 2
+    clips:
+    - {fileID: 8300000, guid: 376705371df0e45aba79a7ec2668eb27, type: 3}
+    volume: 0.3
+    pitch: 1
+    pitchVariance: 0
+    spatial: 0
+    loop: 1
+    cooldown: 0
