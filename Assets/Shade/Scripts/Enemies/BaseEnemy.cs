@@ -15,6 +15,8 @@ namespace Shade.Enemies
     {
         [SerializeField] protected EnemyConfig config;
         [SerializeField] private bool drawGizmos = true;
+        [Tooltip("Katana hits needed to kill this enemy.")]
+        [SerializeField] private int hitsToKill = 2;
 
         public EnemyConfig Config => config;
         public Rigidbody2D Body { get; private set; }
@@ -25,12 +27,17 @@ namespace Shade.Enemies
         public float HomeMinX { get; private set; }
         public float HomeMaxX { get; private set; }
         public Vector2 SpawnPosition { get; private set; }
+        public int HitsTaken { get; private set; }
+        public bool IsDead => Machine?.Current == _deathState;
         public string StateName => Machine?.Current?.Name ?? "-";
 
         /// <summary>Entry behaviour (usually patrol). Behaviours return to it when they finish.</summary>
         public State<BaseEnemy> DefaultState { get; protected set; }
 
         public event Action<string> StateChanged;
+
+        private EnemyHurtState _hurtState;
+        private EnemyDeathState _deathState;
 
         public Transform Target => PlayerController.Active != null ? PlayerController.Active.transform : null;
 
@@ -46,6 +53,8 @@ namespace Shade.Enemies
             Body.gravityScale = UsesGravity ? 3f : 0f;
             SpawnPosition = transform.position;
 
+            _hurtState = new EnemyHurtState(this);
+            _deathState = new EnemyDeathState(this);
             Machine = new StateMachine<BaseEnemy>();
             Machine.Changed += (_, next) => StateChanged?.Invoke(next.Name);
         }
@@ -54,7 +63,7 @@ namespace Shade.Enemies
         {
             ScanHomePlatform();
             CreateStates();
-            Machine.ChangeState(DefaultState);
+            if (Machine.Current == null) Machine.ChangeState(DefaultState); // may already be dead/hurt
         }
 
         /// <summary>Create behaviour states and set <see cref="DefaultState"/>.</summary>
@@ -71,6 +80,35 @@ namespace Shade.Enemies
         public void ChangeState(State<BaseEnemy> state) => Machine.ChangeState(state);
 
         public void ReturnToDefault() => Machine.ChangeState(DefaultState);
+
+        // ---- Reactions ------------------------------------------------------------------------
+
+        /// <summary>Counts a katana hit: stun the first time(s), die when <c>hitsToKill</c> is reached.</summary>
+        public void TakeHit(Vector2 from)
+        {
+            if (IsDead) return;
+            HitsTaken++;
+            if (HitsTaken >= hitsToKill) Kill();
+            else Hurt(from);
+        }
+
+        /// <summary>Short knockback away from the point and a ~0.3 s stun (state "Hurt"). Ignored when dead.</summary>
+        public void Hurt(Vector2 from)
+        {
+            if (IsDead) return;
+            _hurtState.Source = from;
+            Machine.ChangeState(_hurtState);
+        }
+
+        /// <summary>Stops the enemy, makes it harmless and deactivates it after the death animation (state "Death").</summary>
+        public void Kill()
+        {
+            if (IsDead) return;
+            Machine.ChangeState(_deathState);
+        }
+
+        /// <summary>Lets flying enemies fall when they die.</summary>
+        internal void EnableGravity() => Body.gravityScale = 3f;
 
         // ---- Environment ---------------------------------------------------------------------
 

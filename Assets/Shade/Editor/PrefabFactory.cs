@@ -140,7 +140,8 @@ namespace Shade.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
 
             go.AddComponent<PlayerContactSensor>();
-            go.AddComponent<PlayerBumpReaction>();
+            go.AddComponent<PlayerReactions>();
+            go.AddComponent<PlayerCombat>();
 
             SpriteRenderer sr = AddVisual(go, Sprite("Characters/Player/idle_0"), 10);
             var visual = go.AddComponent<PlayerVisual>();

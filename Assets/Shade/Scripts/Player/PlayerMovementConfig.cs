@@ -74,6 +74,19 @@ namespace Shade.Player
         public Vector2 knockbackVelocity = new Vector2(8f, 9f);
         public float knockbackControlLock = 0.25f;
 
+        [Header("Hurt / death / attack")]
+        [Tooltip("Time without control after taking a hit.")]
+        public float hurtDuration = 0.35f;
+        [Tooltip("Invulnerability after the hurt stun ends.")]
+        public float invulnerabilityTime = 1f;
+        [Tooltip("Time in the death state before the player is respawned.")]
+        public float deathDuration = 1.1f;
+        [Tooltip("Length of the katana swing (matches the attack clip).")]
+        public float attackDuration = 0.38f;
+        [Tooltip("Hit box of the slash, relative to the feet; x is mirrored by facing.")]
+        public Vector2 attackBoxCenter = new Vector2(0.95f, 0.7f);
+        public Vector2 attackBoxSize = new Vector2(1.5f, 1.1f);
+
         // ---- Derived values -------------------------------------------------------------
 
         /// <summary>Gravity acceleration (positive number) that produces jumpHeight at timeToApex.</summary>

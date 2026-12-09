@@ -23,6 +23,14 @@ namespace Shade.Player
             Owner.ChangeState(Owner.DashState);
             return true;
         }
+
+        /// <summary>Common attack entry check (J pressed recently) used by grounded/air states.</summary>
+        protected bool TryAttack()
+        {
+            if (!Owner.AttackRequested) return false;
+            Owner.ChangeState(Owner.AttackState);
+            return true;
+        }
     }
 
     /// <summary>Idle and Run. Refills dash and double jump; handles buffered/coyote jumps and moving platforms.</summary>
@@ -56,6 +64,7 @@ namespace Shade.Player
             }
 
             if (TryDash()) return;
+            if (TryAttack()) return;
 
             Owner.UpdateFacingFromInput();
 
@@ -90,6 +99,7 @@ namespace Shade.Player
             }
 
             if (TryDash()) return;
+            if (TryAttack()) return;
 
             float control = Owner.AirControlFactor;
             if (control >= 1f) Owner.UpdateFacingFromInput();
