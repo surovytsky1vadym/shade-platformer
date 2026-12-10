@@ -77,7 +77,7 @@ namespace Shade.Presentation
             for (int i = 0; i < 6; i++)
             {
                 Vector2 pos = p + new Vector2(-dir * Random.Range(0f, 0.5f), Random.Range(-0.35f, 0.35f));
-                FxUtil.Emit(streak, pos, new Vector2(-dir * Random.Range(2f, 5f), 0f), Random.Range(0.18f, 0.3f), streakColor, 0.18f);
+                FxUtil.Emit(streak, pos, new Vector2(-dir * Random.Range(2f, 5f), 0f), Random.Range(0.18f, 0.3f), streakColor, Random.Range(0.08f, 0.13f));
             }
         }
 
