@@ -29,10 +29,8 @@ namespace Shade.EditorTools
             dm.gravityModifier = -0.05f;
 
             ParticleSystem streak = FxUtil.CreateSystem("Fx_Streak", root.transform, pixel, 11, 40);
-            var sr2 = streak.GetComponent<ParticleSystemRenderer>();
-            sr2.renderMode = ParticleSystemRenderMode.Stretch;
-            sr2.lengthScale = 3f;
-            sr2.velocityScale = 0.1f;
+            // Plain billboards (small pixels), never Stretch: a stretched 4x4 square became a ~2 unit wide pale bar,
+            // and six of them stacked read as smeared horizontal strips over the player during every dash.
 
             ParticleSystem burst = Burst(root.transform, pixel, 14);
 
